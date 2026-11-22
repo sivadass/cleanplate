@@ -1,6 +1,6 @@
 # FeedbackState Component
 
-Purpose: Unified empty and error **region** for cards, panels, tables, and main content areas — when a section has no data or failed to load. Use `Alert` for short inline banners and `Toast` for transient messages. **Margin** uses the **framework-wide spacing suffix rule** (same for all components); see `llms.txt`.
+Purpose: Unified empty, error, and success **region** for cards, panels, tables, and main content areas — when a section has no data, failed to load, or completed successfully. Use `Alert` for short inline banners and `Toast` for transient messages. **Margin** uses the **framework-wide spacing suffix rule** (same for all components); see `llms.txt`.
 
 **Illustrations:** CleanPlate does not host artwork. Pass your own image URL (`png`, `jpg`, `svg`) or a custom `ReactNode`, or use the `icon` prop with a Material icon name when no image is needed.
 
@@ -8,13 +8,13 @@ Purpose: Unified empty and error **region** for cards, panels, tables, and main 
 
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| variant | `"empty" \| "error"` | yes | — | Drives default ARIA role and error tone |
+| variant | `"empty" \| "error" \| "success"` | yes | — | Drives default ARIA role, tone, and the animated icon backdrop |
 | title | string | yes | — | Primary headline |
 | titleTag | `"h1"` … `"h6" \| "p"` | no | `"h2"` | Semantic element for the title |
 | description | string \| ReactNode | no | — | Supporting copy |
 | illustration | string \| ReactNode | no | — | Image URL or custom media node |
 | illustrationAlt | string | no | `""` | `alt` for URL images; empty = decorative |
-| icon | MaterialIconName | no | — | Material icon when `illustration` is omitted |
+| icon | MaterialIconName | no | — | Material icon when `illustration` is omitted. Renders on an animated SVG backdrop that matches `variant` |
 | size | `"small" \| "medium" \| "large"` | no | `"medium"` | Overall scale (spacing, media box, icon size) |
 | primaryAction | ActionConfig | no | — | Solid primary button |
 | secondaryAction | ActionConfig | no | — | Ghost secondary button |
@@ -22,7 +22,7 @@ Purpose: Unified empty and error **region** for cards, panels, tables, and main 
 | retryLabel | string | no | `"Try again"` | Label when `onRetry` is used |
 | errorCode | string \| number | no | — | Visual error code (not the sole indicator) |
 | errorDetails | string | no | — | Technical detail in a `<details>` disclosure |
-| role | `"alert" \| "status" \| "none"` | no | `status` (empty) / `alert` (error) | Root ARIA role |
+| role | `"alert" \| "status" \| "none"` | no | `status` (empty, success) / `alert` (error) | Root ARIA role |
 | margin | string \| SpacingOption[] | no | `"0"` | Spacing **suffix**; component adds `m-` prefix |
 | className | string | no | `""` | Extra class on root for consumer CSS overrides |
 | dataTestId | string | no | — | `data-testid` on root |
@@ -42,7 +42,7 @@ Actions use `Button` only — there is no `href`. Use `onClick` for navigation (
 
 ### FeedbackStateVariant
 ```typescript
-type FeedbackStateVariant = "empty" | "error";
+type FeedbackStateVariant = "empty" | "error" | "success";
 ```
 
 ### FeedbackStateSize
@@ -100,6 +100,17 @@ export const ProjectsEmpty = ({ onCreate }) => (
     primaryAction={{ label: "New project", onClick: onCreate }}
   />
 );
+```
+
+### Success state with icon
+
+```jsx
+<FeedbackState
+  variant="success"
+  title="You're all caught up"
+  description="Every task has been completed."
+  icon="task_alt"
+/>
 ```
 
 ### Empty state with module illustration
@@ -162,12 +173,15 @@ export const ProjectsEmpty = ({ onCreate }) => (
 - **Action precedence:** `primaryAction` overrides `onRetry`.
 - **Layout:** Stacked only (media above text, centered actions).
 - **Accessibility:** Root `aria-labelledby` points at the title; decorative media uses `aria-hidden` when `illustrationAlt` is empty and a title is present.
-- **Motion:** Subtle mount fade; disabled when `prefers-reduced-motion: reduce`.
+- **Icon backdrop:** When `icon` is used (and no `illustration`), the icon sits on a decorative SVG that depends on `variant`: `empty` — dashed ring, floating dots, sparkle; `error` — expanding rings, radial ticks, × marks; `success` — confetti, dots, stars. The icon is tinted gray / red / green per variant. The backdrop is `aria-hidden` and is not rendered for `illustration`.
+- **Motion:** Subtle mount fade plus a one-shot backdrop animation (plays once on mount, does not repeat). All animation is disabled when `prefers-reduced-motion: reduce`.
+- **Icon sizing:** The icon is sized independently of `Icon`'s own sizes: `small` 54px, `medium` 60px, `large` 72px, on a backdrop of 88 / 112 / 144px.
 
 ### Stable slot classes (for CSS overrides)
 
 - `cp-feedback-state` — root
-- `cp-feedback-state-media`, `cp-feedback-state-media-img`
+- `cp-feedback-state-media`, `cp-feedback-state-media-icon`, `cp-feedback-state-media-img`
+- `cp-feedback-state-backdrop` — decorative SVG behind the icon (its inner shapes use `cp-feedback-state-bd-*` classes; treat those as internal)
 - `cp-feedback-state-content`, `cp-feedback-state-title`, `cp-feedback-state-description`
 - `cp-feedback-state-error-code`, `cp-feedback-state-actions`, `cp-feedback-state-details`
 

@@ -2,7 +2,7 @@ import React, { useId } from "react";
 import Typography from "../typography";
 import Button from "../button";
 import Icon from "../icon";
-import type { IconSize } from "../icon/Icon";
+import type { IconColor, IconSize } from "../icon/Icon";
 import type { MaterialIconName } from "../icon/material-icon-names";
 import { SPACING_OPTIONS } from "../../constants/common";
 import { getSpacingClass } from "../../utils/common";
@@ -14,7 +14,7 @@ import { emitDataCp } from "../../prototype/emit-data-cp";
 
 export type SpacingOption = (typeof SPACING_OPTIONS)[number];
 
-export type FeedbackStateVariant = "empty" | "error";
+export type FeedbackStateVariant = "empty" | "error" | "success";
 
 export type FeedbackStateSize = "small" | "medium" | "large";
 
@@ -73,6 +73,149 @@ const resolvePrimaryAction = (
   }
   return null;
 };
+
+const ICON_COLOR_BY_VARIANT: Record<FeedbackStateVariant, IconColor> = {
+  empty: "gray",
+  error: "red",
+  success: "green",
+};
+
+const cls = (name: string) => styles[`cp-feedback-state-${name}`];
+
+const Backdrop: React.FC<{ variant: FeedbackStateVariant }> = ({ variant }) => (
+  <svg
+    className={cls("backdrop")}
+    viewBox="0 0 120 120"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle className={cls("bd-fill")} cx="60" cy="60" r="44" />
+    {variant === "empty" ? (
+      <>
+        <circle
+          className={getClassNames(cls("bd-ring"), cls("bd-spin"))}
+          cx="60"
+          cy="60"
+          r="56"
+          strokeWidth="1.5"
+          strokeDasharray="3 6"
+          strokeLinecap="round"
+        />
+        <circle className={getClassNames(cls("bd-dot"), cls("bd-float"))} cx="104" cy="28" r="4" />
+        <circle
+          className={getClassNames(cls("bd-dot"), cls("bd-float"), cls("bd-delay-1"))}
+          cx="14"
+          cy="82"
+          r="3"
+        />
+        <circle
+          className={getClassNames(cls("bd-dot"), cls("bd-float"), cls("bd-delay-2"))}
+          cx="96"
+          cy="100"
+          r="2"
+        />
+        <path
+          className={getClassNames(cls("bd-line"), cls("bd-twinkle"))}
+          d="M22 24v10M17 29h10"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </>
+    ) : null}
+    {variant === "error" ? (
+      <>
+        <circle
+          className={getClassNames(cls("bd-ring"), cls("bd-pulse"))}
+          cx="60"
+          cy="60"
+          r="50"
+          strokeWidth="1.5"
+        />
+        <circle
+          className={getClassNames(cls("bd-ring"), cls("bd-pulse"), cls("bd-delay-1"))}
+          cx="60"
+          cy="60"
+          r="57"
+          strokeWidth="1.5"
+        />
+        <path
+          className={cls("bd-line")}
+          d="M60 4v8M60 108v8M4 60h8M108 60h8M20 20l5.5 5.5M94.5 94.5L100 100M100 20l-5.5 5.5M25.5 94.5L20 100"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          className={getClassNames(cls("bd-line"), cls("bd-twinkle"))}
+          d="M100 40l7 7m0-7l-7 7"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          className={getClassNames(cls("bd-line"), cls("bd-twinkle"), cls("bd-delay-1"))}
+          d="M12 70l6 6m0-6l-6 6"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </>
+    ) : null}
+    {variant === "success" ? (
+      <>
+        <circle
+          className={cls("bd-ring")}
+          cx="60"
+          cy="60"
+          r="54"
+          strokeWidth="1.5"
+          strokeDasharray="2 5"
+          strokeLinecap="round"
+        />
+        <rect
+          className={getClassNames(cls("bd-dot"), cls("bd-float"))}
+          x="96"
+          y="18"
+          width="7"
+          height="3.5"
+          rx="1.5"
+          transform="rotate(35 99 20)"
+        />
+        <rect
+          className={getClassNames(cls("bd-dot"), cls("bd-float"), cls("bd-delay-1"))}
+          x="12"
+          y="40"
+          width="7"
+          height="3.5"
+          rx="1.5"
+          transform="rotate(-30 15 42)"
+        />
+        <rect
+          className={getClassNames(cls("bd-dot"), cls("bd-float"), cls("bd-delay-2"))}
+          x="100"
+          y="86"
+          width="6"
+          height="3"
+          rx="1.5"
+          transform="rotate(-50 103 88)"
+        />
+        <circle className={getClassNames(cls("bd-dot"), cls("bd-float"))} cx="20" cy="98" r="3" />
+        <circle
+          className={getClassNames(cls("bd-dot"), cls("bd-float"), cls("bd-delay-2"))}
+          cx="84"
+          cy="8"
+          r="2"
+        />
+        <path
+          className={getClassNames(cls("bd-fill-solid"), cls("bd-twinkle"))}
+          d="M104 52l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z"
+        />
+        <path
+          className={getClassNames(cls("bd-fill-solid"), cls("bd-twinkle"), cls("bd-delay-1"))}
+          d="M20 16l1.4 3.6 3.6 1.4-3.6 1.4L20 26l-1.4-3.6L15 21l3.6-1.4z"
+        />
+      </>
+    ) : null}
+  </svg>
+);
 
 const FeedbackState: React.FC<FeedbackStateProps> = ({
   variant,
@@ -179,13 +322,17 @@ const FeedbackState: React.FC<FeedbackStateProps> = ({
     if (icon) {
       return (
         <div
-          className={styles["cp-feedback-state-media"]}
+          className={getClassNames(
+            styles["cp-feedback-state-media"],
+            styles["cp-feedback-state-media-icon"]
+          )}
           aria-hidden={isDecorativeMedia ? true : undefined}
         >
+          <Backdrop variant={variant} />
           <Icon
             name={icon}
             size={mapSizeToIconSize(size)}
-            color={variant === "error" ? "red" : "gray"}
+            color={ICON_COLOR_BY_VARIANT[variant]}
           />
         </div>
       );

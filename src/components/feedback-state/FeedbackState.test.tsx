@@ -119,3 +119,18 @@ describe("FeedbackState", () => {
     expect(screen.getByText("ECONNREFUSED")).toBeInTheDocument();
   });
 });
+
+it("renders a backdrop for each variant when an icon is used", () => {
+  for (const variant of ["empty", "error", "success"] as const) {
+    const { container, unmount } = render(
+      <FeedbackState variant={variant} title="State" icon="folder_open" />
+    );
+    expect(container.querySelector("svg")).not.toBeNull();
+    unmount();
+  }
+});
+
+it("defaults role to status for success variant", () => {
+  render(<FeedbackState variant="success" title="All done" />);
+  expect(screen.getByRole("status")).toBeInTheDocument();
+});

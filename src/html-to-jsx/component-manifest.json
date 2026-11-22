@@ -385,7 +385,7 @@
       "exportName": "FeedbackState",
       "tier": 1,
       "props": {
-        "variant": { "type": "enum", "values": ["empty", "error"] },
+        "variant": { "type": "enum", "values": ["empty", "error", "success"] },
         "title": { "type": "string" },
         "titleTag": {
           "type": "enum",

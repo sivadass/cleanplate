@@ -5,12 +5,13 @@ import { FeedbackState, Container } from "../../index";
 
 # FeedbackState
 
-`FeedbackState` displays a unified empty or error region inside cards, panels, tables, and content areas. Pass your own illustration URL (`png`, `jpg`, `svg`) or a Material `icon` when you do not use an image.
+`FeedbackState` displays a unified empty, error, or success region inside cards, panels, tables, and content areas. Pass your own illustration URL (`png`, `jpg`, `svg`) or a Material `icon` when you do not use an image.
 
 ## Features
 
-- **Variants:** `empty`, `error` (default `role`: `status` / `alert`)
+- **Variants:** `empty`, `error`, `success` (default `role`: `status` / `alert` / `status`)
 - **Media:** `illustration` URL or `ReactNode`, or `icon` when no image
+- **Icon backdrop:** with `icon`, a decorative SVG matching the variant plays a one-shot entrance animation (disabled for reduced motion)
 - **Sizes:** `small`, `medium`, `large`
 - **Actions:** `primaryAction`, `secondaryAction` (`onClick` only); `onRetry` shorthand
 - **Error:** optional `errorCode`, `errorDetails` (`<details>`)

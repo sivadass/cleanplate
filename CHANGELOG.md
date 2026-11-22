@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`FeedbackState`:** new `success` variant, and an animated SVG backdrop behind `icon` that changes per variant (`empty`, `error`, `success`). The animation plays once on mount and is disabled under `prefers-reduced-motion`. Icon sizes are now 54 / 60 / 72px (small / medium / large) with a softened tone. See `docs/FeedbackState.md`.
 - **`FormControls.Time`:** time picker with scroll columns (hour, minute, optional seconds, AM/PM). `value` / `defaultValue` are 24-hour `"HH:mm"` / `"HH:mm:ss"` strings or `null`; `onChange` fires on every pick. Props: `use12Hours`, `showSeconds`, `minuteStep`, `secondStep`, `clearable`, `readOnly`, `name`. Exports `TimeProps`. See `docs/FormControls.md`.
 
 ---

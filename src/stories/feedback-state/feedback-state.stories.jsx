@@ -11,7 +11,7 @@ const meta = {
   },
   argTypes: {
     variant: {
-      options: ["empty", "error"],
+      options: ["empty", "error", "success"],
       control: { type: "select" },
     },
     size: {
@@ -67,6 +67,20 @@ export const WithIllustrationUrl = {
           label: "Clear filters",
           onClick: () => {},
         }}
+      />
+    </Container>
+  ),
+};
+
+export const Success = {
+  name: "Success",
+  render: () => (
+    <Container padding="4" width="medium">
+      <FeedbackState
+        variant="success"
+        title="You're all caught up"
+        description="Every task has been completed."
+        icon="task_alt"
       />
     </Container>
   ),
