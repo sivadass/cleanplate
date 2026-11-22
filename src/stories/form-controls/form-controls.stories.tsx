@@ -1067,6 +1067,42 @@ export const DateStory = {
   render: renderDateStory,
 };
 
+type TimeArgs = React.ComponentProps<typeof FormControls.Time>;
+
+export const TimeStory = {
+  name: "Time",
+  parameters: { layout: "fullscreen" },
+  argTypes: {
+    ...commonControlArgTypes,
+    onChange: { action: "onChange" },
+    use12Hours: { control: "boolean" },
+    showSeconds: { control: "boolean" },
+    minuteStep: { control: { type: "number", min: 1, max: 30 } },
+    secondStep: { control: { type: "number", min: 1, max: 30 } },
+  },
+  args: {
+    label: "Start time",
+    defaultValue: "09:30",
+    use12Hours: false,
+    showSeconds: false,
+    minuteStep: 1,
+    isRequired: false,
+    isDisabled: false,
+    readOnly: false,
+    isFluid: false,
+    error: "",
+    dataTestId: "start-time",
+  } satisfies Partial<TimeArgs>,
+  render: (args: TimeArgs) => (
+    <Container padding="4" style={{ minWidth: 360 }}>
+      <FormControls.Time
+        key={`${args.use12Hours}-${args.showSeconds}`}
+        {...args}
+      />
+    </Container>
+  ),
+};
+
 export const DateMinMaxRange = {
   name: "Date · min / max window",
   parameters: {

@@ -1,6 +1,6 @@
 # FormControls
 
-FormControls is a set of form primitives exported as a namespace: `FormControls.Input`, `FormControls.Select`, `FormControls.TextArea`, `FormControls.Date`, `FormControls.ColorPicker`, `FormControls.Checkbox`, `FormControls.Radio`, `FormControls.SegmentedControl`, `FormControls.File`, `FormControls.Toggle`, `FormControls.Stepper`. Use them to build forms with consistent styling, labels, validation messages, and optional fluid layout. Common props across boxed controls: label, isDisabled, isRequired, isFluid, **size**, margin, className, error.
+FormControls is a set of form primitives exported as a namespace: `FormControls.Input`, `FormControls.Select`, `FormControls.TextArea`, `FormControls.Date`, `FormControls.Time`, `FormControls.ColorPicker`, `FormControls.Checkbox`, `FormControls.Radio`, `FormControls.SegmentedControl`, `FormControls.File`, `FormControls.Toggle`, `FormControls.Stepper`. Use them to build forms with consistent styling, labels, validation messages, and optional fluid layout. Common props across boxed controls: label, isDisabled, isRequired, isFluid, **size**, margin, className, error.
 
 ## Controls overview
 
@@ -10,6 +10,7 @@ FormControls is a set of form primitives exported as a namespace: `FormControls.
 | TextArea | Multi-line text | placeholder, value, onChange(e), **size** (type + min-height) |
 | Select | Floating UI combobox: desktop portalled list; **≤768px** bottom sheet; sync or async options, search, groups, multi chips + cap | `mode` / `isMulti`, `options`, `onSearch`, `searchable`, `groups`, `maxSelect`, `triggerMaxItems`, `panelMinWidth`, `name`, `placeholder`, `error`, **size** |
 | Date | Calendar date picker (`date-fns` + Floating UI); **Cancel** / **OK** staging; desktop **popover** (~**400px** max width, viewport-capped); **≤768px** **bottom sheet** + backdrop; **month** / **year** subviews with back + titled headers; trigger **`calendar_month`** icon | `value`/`defaultValue` (`Date \| null`), `onChange`, `minDate`/`maxDate`/`disabledDates`/`disabledDaysOfWeek`, `locale`, `weekStartsOn`, `dateFormat`, `clearable`, `readOnly`, `name` (hidden **yyyy-MM-dd**), `popoverPlacement`, `onOpen`/`onClose`, **size** |
+| Time | Time picker (Floating UI): scroll columns for hour / minute / optional second / AM-PM, updates the field on every pick (**Done** just closes); desktop **popover**, **≤768px** **bottom sheet**; trigger **`schedule`** icon | `value`/`defaultValue` (`"HH:mm"` / `"HH:mm:ss"` or `null`), `onChange`, `use12Hours`, `showSeconds`, `minuteStep`, `secondStep`, `clearable`, `readOnly`, `name` (hidden 24h value), `popoverPlacement`, `onOpen`/`onClose`, **size** |
 | ColorPicker | Hex color picker (`#RRGGBB`) with Floating UI dialog pattern: desktop popover, **≤768px** bottom sheet, saturation/value canvas, hue slider, and RGB channel inputs | `value`/`defaultValue`, `onChange`, `clearable`, `readOnly`, `name` (hidden hex input), `placeholder`, `popoverPlacement`, `onOpen`/`onClose`, **size** |
 | Checkbox | Checkbox group (array-based, multi-select) | name, label, options, value (CheckboxValue[]), defaultValue, onChange(values, e), orientation, variant, cardControlAlign |
 | Radio | Radio group (array-based) | name, label, options, value, defaultValue, onChange(value, e), orientation, variant, cardControlAlign |
@@ -30,7 +31,7 @@ Boxed controls share `size?: FormControlSize` (`"small" | "medium" | "large"`, d
 
 `TextArea` keeps `height: auto` and scales `min-height` (72 / 88 / 104). Glyphs (search, stepper ±, select chevron, File button) scale 20 / 20 / 24. Field labels (`.cp-form-label`) use `--cp-form-label-font`: 12px on small, 16px on medium and large.
 
-**Not sized in this pass:** Checkbox / Radio indicators, Toggle track, File **card** dropzone, Select/Date/ColorPicker **panels**.
+**Not sized in this pass:** Checkbox / Radio indicators, Toggle track, File **card** dropzone, Select/Date/Time/ColorPicker **panels**.
 
 Public classes: `cp-form-field--small|medium|large` on the field wrapper (always present). Size class sets local CSS variables; `.cp-form-control` and triggers consume them.
 
@@ -52,6 +53,7 @@ Pass **`dataTestId="my-field"`** on any control below. Patterns are consistent a
 | **TextArea** | native `<textarea>` | same as root | `-error` |
 | **Select** | field wrapper | `-trigger` (open), `-option-{value}` (pick) | `-panel`, `-search`, `-search-clear`, `-listbox`, `-clear`, `-input`, `-error` |
 | **Date** | field wrapper | `-trigger`, `-day-YYYY-MM-DD` | `-panel`, `-grid`, `-done`, `-cancel`, `-clear`, `-input`, … |
+| **Time** | field wrapper | `-trigger`, `-hour-HH`, `-minute-mm` | `-panel`, `-second-ss`, `-meridiem-AM`/`-PM`, `-done`, `-clear`, `-input` |
 | **ColorPicker** | field wrapper | `-trigger` | `-panel`, `-swatch`, `-sv-area`, `-hue-slider`, `-hex-input`, `-rgb-r`, `-rgb-g`, `-rgb-b`, `-clear`, `-input` |
 | **Checkbox** | `<fieldset>` | `-label-{value}` or `-input-{value}` | `-options`, `-option-{value}` |
 | **Radio** | `<fieldset>` | `-label-{value}` or `-input-{value}` | same as Checkbox |
@@ -204,6 +206,7 @@ interface InputProps {
 - **SegmentedControlProps**: `options` (non-empty `SegmentedControlOption[]`), `name`, `label` (group `<legend>`), optional `id`, `value`, `defaultValue`, `onChange(value, e)`, `size` (`"small" | "medium" | "large"`), `isDisabled`, `isRequired`, `isFluid`, `margin`, `className`, `error`, **`dataTestId`** (root on `<fieldset>`; suffixed ids on options container, rows, inputs, labels, and `-error` message).
 - **SegmentedControlOption**: `{ label?, value, icon?, ariaLabel?, isDisabled?, dataTestId?, id? }`. Supports text, icon+label, or icon-only. For icon-only segments, set `ariaLabel`. `dataTestId` overrides only that option's input id.
 - **DateProps**: `value` / `defaultValue` (`Date | null`), `onChange(date: Date | null)`, `placeholder`, **`dateFormat`** (display string via `date-fns` + `locale`, default `MMM dd, yyyy`), **`name`** (renders a hidden `<input>` that submits **`yyyy-MM-dd`** for the committed calendar date), **`minDate`** / **`maxDate`** (inclusive navigation + selection bounds), **`disabledDates`** / **`disabledDaysOfWeek`** (greyed cells), **`locale`** (`date-fns` `Locale` — grid, subview copy, and field text), **`weekStartsOn`** (`0`–`6`, default `0` = Sunday), **`clearable`** (default `true`; shows clear control when a value exists), **`readOnly`** (no picker; value fixed), **`popoverPlacement`** (Floating UI placement for desktop; default `bottom-start`), **`onOpen`** / **`onClose`**, plus shared `label`, `isDisabled`, `isRequired`, `isFluid`, `className`, `error`, **`dataTestId`** (see **Date — E2E / test selectors**).
+- **TimeProps**: `value` / `defaultValue` (24-hour **`"HH:mm"`** or **`"HH:mm:ss"`** string, or `null`), `onChange(time: string | null)` fires on every pick / clear and always emits 24-hour text (even with `use12Hours`), `placeholder`, **`use12Hours`** (adds AM/PM column; display `h:mm a`), **`showSeconds`** (adds seconds column and `:ss`), **`minuteStep`** / **`secondStep`** (default `1`), `clearable` (default `true`), `readOnly`, `name` (hidden input with the committed value), `popoverPlacement`, `onOpen` / `onClose`, plus shared `label`, `isDisabled`, `isRequired`, `isFluid`, `className`, `error`, `margin`, `size`, **`dataTestId`**.
 - **ColorPickerProps**: `value` / `defaultValue` (`#RGB` / `#RRGGBB`, normalized to `#RRGGBB`), `onChange(color: string | null)`, `placeholder`, `clearable` (default `true`), `readOnly`, `popoverPlacement` (Floating UI desktop placement), `onOpen` / `onClose`, plus shared `label`, `isDisabled`, `isRequired`, `isFluid`, `className`, `error`, `margin`, and **`dataTestId`** (wrapper root with `-trigger`, `-panel`, `-sv-area`, `-hue-slider`, `-hex-input`, `-rgb-r`, `-rgb-g`, `-rgb-b`, `-input` suffixes).
 - **ToggleProps**: checked, defaultChecked, onChange(checked: boolean), label, isDisabled, isRequired, isFluid, className, error, **`dataTestId`** (on switch input; `-label`, `-error`).
 - **FormControlsStepperProps**: label, placeholder, value/defaultValue, onChange(e), min, max, step, layout (`"default" | "split-controls" | "trailing-stacked-chevrons"`), isDisabled, isRequired, isFluid, className, error, **`dataTestId`** (on input; `-increment`, `-decrement`, `-error`).
@@ -440,6 +443,31 @@ import { de } from "date-fns/locale/de";
   onChange={setBrandColor}
 />
 ```
+
+### Time
+
+```jsx
+<FormControls.Time label="Start" defaultValue="09:30" onChange={(t) => {}} />
+<FormControls.Time label="Pickup" use12Hours minuteStep={15} />
+<FormControls.Time label="Timer" showSeconds name="timer" />
+```
+
+### Time — E2E / test selectors
+
+Pass **`dataTestId="start"`** on the field:
+
+| Suffix | Element |
+| --- | --- |
+| *(root)* | Field wrapper |
+| `-trigger` | Open picker |
+| `-clear` | Clear committed value (`clearable`) |
+| `-panel` | Time dialog |
+| `-hour-HH` | Hour row (`-hour-2` … `-hour-12` with `use12Hours`) |
+| `-minute-mm` | Minute row |
+| `-second-ss` | Second row (`showSeconds`) |
+| `-meridiem-AM` / `-meridiem-PM` | AM/PM row (`use12Hours`) |
+| `-done` | Closes the panel |
+| `-input` | Hidden `name` field (`HH:mm` or `HH:mm:ss`) |
 
 ### Date — E2E / test selectors
 
@@ -739,10 +767,12 @@ Pagination uses `FormControls.Select` (`size="small"`) for rows-per-page. Pagina
 - **TextArea / Toggle / Stepper (`dataTestId`):** On the native control; see **TextArea, Toggle, and Stepper — E2E / test selectors**.
 - **Select (`dataTestId`):** Wrapper root plus `-trigger`, `-panel`, `-option-{value}`, etc. See **Select — E2E / test selectors**.
 - **Date (`dataTestId`):** Wrapper root plus calendar suffixes. See **Date — E2E / test selectors**.
+- **Time (`dataTestId`):** Wrapper root plus `-trigger`, `-panel`, `-hour-HH`, `-minute-mm`, etc. See **Time — E2E / test selectors**.
 - **ColorPicker (`dataTestId`):** Wrapper root plus color-surface/channel suffixes (`-sv-area`, `-hue-slider`, `-hex-input`, `-rgb-*`, etc.). See **ColorPicker — E2E / test selectors**.
 - **File (`dataTestId`):** On file input plus `-trigger`, `-list`, `-item-{i}`, `-remove-{i}`. See **File — E2E / test selectors**.
 - **Select:** Built on **Floating UI** — desktop uses a **portalled** panel with flip/shift to stay in the viewport; panel **width** matches the trigger, with optional **`panelMinWidth`** when options need more horizontal space; **`searchable={false}`** hides the panel search field (full static list, or async `onSearch("")` on open); **≤768px** uses a **bottom sheet** (`role="dialog"`, `aria-modal`, `aria-labelledby` to the field label when the label exists). **Option** shape supports `group`, `icon`, `avatar`, `meta`, `disabled`. **`mode`** (`'single' | 'multi'`) replaces **`isMulti`** (still supported, deprecated). Single mode: **`onChange(Option | null)`** — `null` when cleared. Multi mode: **`onChange(Option[])`** — use **`[]`** for clear. **`name` + hidden `<input>`:** native form submit posts the selected **`value`**(s); **multi** joins with **commas** — avoid comma characters inside `value` if you rely on `FormData`, or parse manually. **`options={null}` + `onSearch`:** async loading; show loading/empty/error states in the panel. **`groups`:** sticky headings for shared `Option.group`. **`maxSelect`:** multi only; **`triggerMaxItems`:** chip overflow **`+N`**. **`aria-controls`** on the combobox trigger and panel search point at the listbox **only while open**. **`aria-invalid`** reflects **`error`** on trigger, search field, and listbox. Validation message uses **`role="alert"`** (via shared field error pattern).
 - **Date:** **`Date | null`** with **`onChange`**. Opens a **`role="dialog"`** calendar: **staging** applies on day tap; **Cancel** reverts to the last committed value; **OK** commits (and clears staging). **Desktop:** portalled Floating UI panel with flip/shift, fixed **max width ~400px** (capped by viewport). **≤768px:** bottom sheet fixed to the lower viewport + dimmed backdrop, `aria-modal`, body scroll lock while open (same breakpoint idea as Select). **Header:** month cluster + year cluster (44px arrow hits); tapping month/year opens **scrollable subviews** with **back (`arrow_back`)** and headings **“Select a month of {yyyy}”** / **“Select a year for {MMMM}”** (locale-aware via `locale`). **Trigger:** **`calendar_month`** trailing icon (not Select chevrons); optional **clear** when `clearable`. **`readOnly`** and **`isDisabled`** block interaction. Constraints: **`minDate`/`maxDate`** (inclusive), **`disabledDates`**, **`disabledDaysOfWeek`**. **`dateFormat`** + **`locale`** control the field string; grid labels follow **`locale`** and **`weekStartsOn`**. **`name`:** hidden input posts **`yyyy-MM-dd`** for the **committed** value only. **`onOpen`/`onClose`** fire when the panel opens/closes. **`popoverPlacement`** adjusts desktop anchor (default `bottom-start`). **`error`** / **`isRequired`** use the shared field error pattern (`aria-invalid`, message under the field).
+- **Time:** **`"HH:mm"` / `"HH:mm:ss"` string (24-hour) or `null`** with **`onChange`**. Opens a **`role="dialog"`** panel of scroll columns (hour, minute, optional second, optional AM/PM). Each pick **commits immediately** (trigger, hidden `name` input, and `onChange` update together); picking just an hour fills missing parts with zero. **Done**, outside press, or Escape closes. Selected rows use the primary brand background. Same Floating UI surface as Select/Date: desktop popover, **≤768px** bottom sheet.
 - **ColorPicker:** Emits normalized **`#RRGGBB`** values (`null` when cleared). Uses the same Floating UI surface pattern as Select/Date: desktop anchored popover with flip/shift, and **≤768px** bottom sheet + backdrop + body scroll lock. Trigger shows a swatch and the committed hex value. Inside the panel, saturation/value canvas + hue slider + HEX/RGB channels stay synchronized. `readOnly` / `isDisabled` block opening and edits. `name` renders a hidden input so native form submit includes the current hex value.
 - **Radio:** Group-first API — pass `options: RadioOption[]`. Renders `<fieldset>` + `<legend>` with a single `value` and `onChange(value, e)`. `isRequired` puts `*` on the legend and adds `required`/`aria-required` to the first enabled option (HTML5 only requires one input in the group to carry it). Custom ring/dot follows the native `:checked` state so uncontrolled groups stay visually correct. Pass `variant="card"` for tile-style options; `cardControlAlign` (`start` | `end`, default `end`) places the ring in the top-inline-start or top-inline-end corner (left / right in LTR). Optional `icon` beside label/description; primary-brand border + tint when selected. **`dataTestId`** on the group maps to the fieldset and emits suffixed ids (`-options`, `-option-{value}`, `-input-{value}`, `-label-{value}`); per-option `dataTestId` overrides the input suffix only.
 - **Checkbox:** Group-first API — pass `options: CheckboxOption[]`. Renders `<fieldset>` + `<legend>` with a `value: CheckboxValue[]` and `onChange(values, e)`. `isRequired` puts `*` on the legend and sets `aria-required` on the group; native HTML5 doesn't enforce "at least one" for checkbox groups, so add custom validation at the form layer. Custom box/tick follows the native `:checked` state. Pass `variant="card"` for tile-style options; `cardControlAlign` (`start` | `end`, default `end`) places the box in the top-inline-start or top-inline-end corner (left / right in LTR). For a single checkbox, pass a one-element `options` array — `value=[]` is unchecked, `value=[opt.value]` is checked. **`dataTestId`** uses the same suffix scheme as Radio.
@@ -1006,6 +1036,96 @@ npm run html-to-jsx -- date.open.html
 ```
 
 
+
+### HTML prototype (Time)
+
+Freeze **two or three short columns** in the open fixture (`cp-time-picker-column` per unit, one `cp-time-picker-item-active` row per column). Converter maps `data-cp-value` as a 24-hour `"HH:mm"` string; scrolling and pick logic stay React-only. Props `use12Hours`, `showSeconds`, `minuteStep`, `secondStep` are accepted as `data-cp-*` attributes.
+
+```bash
+npm run html-to-jsx -- time.closed.html
+npm run html-to-jsx -- time.open.html
+```
+
+#### Recipe (closed)
+
+```html
+<div data-cp="FormControls.Time" data-cp-label="Start time" data-cp-placeholder="Select time" class="cp-select-field">
+  <button data-cp-slot="trigger" type="button" class="cp-select-field-header">
+    <span class="cp-select-placeholder">Select time</span>
+  </button>
+</div>
+```
+
+#### React equivalent (closed)
+
+```jsx
+<FormControls.Time label="Start time" trigger={<button type="button" className="cp-select-field-header">
+    <span className="cp-select-placeholder">Select time</span>
+  </button>} />
+```
+
+#### Recipe (open)
+
+```html
+<div data-cp="FormControls.Time" data-cp-label="Start time" data-cp-value="14:30" class="cp-select-field">
+  <button data-cp-slot="trigger" type="button" class="cp-select-field-header cp-select-field-header-open">
+    <span class="cp-select-value">14:30</span>
+  </button>
+  <div data-cp-slot="content" class="cp-time-picker-floating-shell cp-select-dropdown-panel cp-select-dropdown-panel-entered" style="top: 44px; left: 0">
+    <div class="cp-time-picker-panel-inner">
+      <div class="cp-time-picker-columns">
+        <ul class="cp-time-picker-column" role="listbox" aria-label="Hours">
+          <li><button type="button" class="cp-time-picker-item">12</button></li>
+          <li><button type="button" class="cp-time-picker-item">13</button></li>
+          <li><button type="button" class="cp-time-picker-item cp-time-picker-item-active">14</button></li>
+          <li><button type="button" class="cp-time-picker-item">15</button></li>
+          <li><button type="button" class="cp-time-picker-item">16</button></li>
+        </ul>
+        <ul class="cp-time-picker-column" role="listbox" aria-label="Minutes">
+          <li><button type="button" class="cp-time-picker-item">00</button></li>
+          <li><button type="button" class="cp-time-picker-item">15</button></li>
+          <li><button type="button" class="cp-time-picker-item cp-time-picker-item-active">30</button></li>
+          <li><button type="button" class="cp-time-picker-item">45</button></li>
+        </ul>
+      </div>
+      <div class="cp-date-picker-footer">
+        <span></span>
+        <button type="button" class="cp-date-picker-footer-button">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+#### React equivalent (open)
+
+```jsx
+<FormControls.Time label="Start time" value="14:30" trigger={<button type="button" className="cp-select-field-header cp-select-field-header-open">
+    <span className="cp-select-value">14:30</span>
+  </button>} content={<div className="cp-time-picker-floating-shell cp-select-dropdown-panel cp-select-dropdown-panel-entered">
+    <div className="cp-time-picker-panel-inner">
+      <div className="cp-time-picker-columns">
+        <ul className="cp-time-picker-column" role="listbox" aria-label="Hours">
+          <li><button type="button" className="cp-time-picker-item">12</button></li>
+          <li><button type="button" className="cp-time-picker-item">13</button></li>
+          <li><button type="button" className="cp-time-picker-item cp-time-picker-item-active">14</button></li>
+          <li><button type="button" className="cp-time-picker-item">15</button></li>
+          <li><button type="button" className="cp-time-picker-item">16</button></li>
+        </ul>
+        <ul className="cp-time-picker-column" role="listbox" aria-label="Minutes">
+          <li><button type="button" className="cp-time-picker-item">00</button></li>
+          <li><button type="button" className="cp-time-picker-item">15</button></li>
+          <li><button type="button" className="cp-time-picker-item cp-time-picker-item-active">30</button></li>
+          <li><button type="button" className="cp-time-picker-item">45</button></li>
+        </ul>
+      </div>
+      <div className="cp-date-picker-footer">
+        <span></span>
+        <button type="button" className="cp-date-picker-footer-button">Done</button>
+      </div>
+    </div>
+  </div>} />
+```
 
 ### HTML prototype (ColorPicker)
 

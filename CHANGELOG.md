@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`FormControls.Time`:** time picker with scroll columns (hour, minute, optional seconds, AM/PM). `value` / `defaultValue` are 24-hour `"HH:mm"` / `"HH:mm:ss"` strings or `null`; `onChange` fires on every pick. Props: `use12Hours`, `showSeconds`, `minuteStep`, `secondStep`, `clearable`, `readOnly`, `name`. Exports `TimeProps`. See `docs/FormControls.md`.
+
+---
+
 ## [1.0.0-beta.0] - 2026-08-16
 
 **Beta release** — public CSS, HTML → React bridge, and agent docs. API and class names may still change before `1.0.0` stable. Pin this semver exactly if you adopt it (`cleanplate@1.0.0-beta.0`).

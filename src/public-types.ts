@@ -205,6 +205,7 @@ export type {
 } from "./components/form-controls/Radio";
 export type { ToggleProps } from "./components/form-controls/Toggle";
 export type { DateProps } from "./components/form-controls/Date";
+export type { TimeProps } from "./components/form-controls/Time";
 export type { ColorPickerProps } from "./components/form-controls/ColorPicker";
 export type {
   FormControlsStepperLayout,

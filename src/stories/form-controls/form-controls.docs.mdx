@@ -5,7 +5,7 @@ import { FormControls, Container, Typography } from "../../index";
 
 # FormControls
 
-FormControls is a set of form primitives: Input, TextArea, Select, Date, ColorPicker, Checkbox, Radio, SegmentedControl, File, Toggle, and Stepper. Use them to build forms with consistent styling, labels, validation messages, and optional fluid layout. Access via `FormControls.Input`, `FormControls.Select`, etc.
+FormControls is a set of form primitives: Input, TextArea, Select, Date, Time, ColorPicker, Checkbox, Radio, SegmentedControl, File, Toggle, and Stepper. Use them to build forms with consistent styling, labels, validation messages, and optional fluid layout. Access via `FormControls.Input`, `FormControls.Select`, etc.
 
 ## Features
 
@@ -13,6 +13,7 @@ FormControls is a set of form primitives: Input, TextArea, Select, Date, ColorPi
 - **TextArea:** Multi-line text with same options as Input
 - **Select:** Single or multi select with options `{ label, value }`; dropdown with placeholder
 - **Date:** Calendar **`Date | null`**, **Cancel / OK** staging, `date-fns` + **Floating UI** (desktop **popover** ~400px max width, **≤768px** bottom sheet + backdrop). **Month/year pickers** as subviews with back + **“Select a month of \{yyyy\}”** / **“Select a year for \{MMMM\}”**. Trigger **`calendar_month`** icon; **`minDate`/`maxDate`/`disabledDates`/`disabledDaysOfWeek`**, **`locale`**, **`dateFormat`**, **`weekStartsOn`**, **`clearable`**, **`readOnly`**, **`popoverPlacement`**, **`onOpen`/`onClose`**, optional **`name`** (hidden **yyyy-MM-dd**).
+- **Time:** 24-hour **`"HH:mm"` / `"HH:mm:ss"` string** (or `null`), scroll columns for hour / minute / optional seconds / AM-PM (`use12Hours`, `showSeconds`, `minuteStep`, `secondStep`). Every pick updates the field immediately; **Done**, outside press, or Escape closes. **Floating UI** popover on desktop, **≤768px** bottom sheet. Trigger **`schedule`** icon, `clearable`, `readOnly`, hidden `name` field.
 - **ColorPicker:** Hex color picker with **Floating UI** dialog pattern (desktop popover + **≤768px** bottom sheet), saturation/value canvas, hue slider, and synchronized HEX + RGB channels. Trigger shows swatch + normalized **`#RRGGBB`** value, supports `clearable`, `readOnly`, hidden `name` field, and `onOpen`/`onClose`.
 - **Checkbox:** Group-first API — pass an `options` array (single item is fine for one checkbox). Renders `<fieldset>` + `<legend>` with `value: CheckboxValue[]` + `onChange(values, e)`. Each option supports `description` and an optional `icon`. Set `variant="card"` for tile-style options; use `cardControlAlign="start"` | `"end"` for the checkbox corner (left / right in LTR). **`dataTestId`** on the group adds suffixed test ids for E2E (see **E2E / test selectors** below).
 - **Radio:** Each row is a native `radio` (visually hidden) with a custom ring/dot aligned like Checkbox/Toggle; unique `id` is derived from `name` + `value` so groups never get duplicate ids. Use `fieldset`/`legend` for the group label. **`dataTestId`** on the group uses the same suffix scheme as Checkbox.
@@ -35,7 +36,7 @@ Boxed controls share `size` (`small` | `medium` | `large`, default `medium`). He
 
 `TextArea` keeps `height: auto` and scales `min-height` (72 / 88 / 104). Glyphs scale 16 / 20 / 24. Field labels do not scale.
 
-**Not sized:** Checkbox / Radio indicators, Toggle track, File **card** dropzone, Select / Date / ColorPicker **panels**.
+**Not sized:** Checkbox / Radio indicators, Toggle track, File **card** dropzone, Select / Date / Time / ColorPicker **panels**.
 
 See Playground story **Sizes** for a Button + field matrix.
 
@@ -125,6 +126,14 @@ const options = [
 <FormControls.Select placeholder="Select" options={options} />
 <FormControls.Select label="Fruit" options={options} />
 <FormControls.Select label="Fruits" options={options} mode="multi" />
+```
+
+### Time
+
+```jsx
+<FormControls.Time label="Start" defaultValue="09:30" />
+<FormControls.Time label="Pickup" use12Hours minuteStep={15} />
+<FormControls.Time label="Timer" showSeconds name="timer" />
 ```
 
 ### Date

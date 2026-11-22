@@ -5,6 +5,7 @@ import File from "./File";
 import Checkbox from "./Checkbox";
 import Radio from "./Radio";
 import Date from "./Date";
+import Time from "./Time";
 import Stepper from "./Stepper";
 import Toggle from "./Toggle";
 import ColorPicker from "./ColorPicker";
@@ -18,6 +19,7 @@ export default {
   Checkbox,
   Radio,
   Date,
+  Time,
   Stepper,
   Toggle,
   ColorPicker,
@@ -32,6 +34,7 @@ export {
   Checkbox,
   Radio,
   Date,
+  Time,
   Stepper,
   Toggle,
   ColorPicker,
@@ -51,6 +54,7 @@ export type { FileProps, FileVariant } from "./File";
 export type { RadioProps, RadioOption, RadioValue } from "./Radio";
 export type { ToggleProps } from "./Toggle";
 export type { DateProps } from "./Date";
+export type { TimeProps } from "./Time";
 export type { ColorPickerProps } from "./ColorPicker";
 export type { FormControlsStepperLayout, FormControlsStepperProps } from "./Stepper";
 export type {

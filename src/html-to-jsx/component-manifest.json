@@ -751,6 +751,47 @@
       },
       "slots": ["trigger", "content"]
     },
+    "FormControls.Time": {
+      "exportName": "FormControls.Time",
+      "tier": 4,
+      "props": {
+        "label": { "type": "string", "default": "" },
+        "placeholder": { "type": "string", "default": "Select time" },
+        "value": { "type": "string" },
+        "isDisabled": { "type": "boolean", "default": false },
+        "isFluid": { "type": "boolean", "default": false },
+        "size": {
+          "type": "enum",
+          "values": ["small", "medium", "large"],
+          "default": "medium"
+        },
+        "margin": { "type": "string", "default": "b-4" },
+        "clearable": { "type": "boolean", "default": true },
+        "use12Hours": { "type": "boolean", "default": false },
+        "showSeconds": { "type": "boolean", "default": false },
+        "minuteStep": { "type": "number", "default": 1 },
+        "secondStep": { "type": "number", "default": 1 },
+        "popoverPlacement": {
+          "type": "enum",
+          "values": [
+            "top",
+            "top-start",
+            "top-end",
+            "bottom",
+            "bottom-start",
+            "bottom-end",
+            "left",
+            "left-start",
+            "left-end",
+            "right",
+            "right-start",
+            "right-end"
+          ],
+          "default": "bottom-start"
+        }
+      },
+      "slots": ["trigger", "content"]
+    },
     "FormControls.ColorPicker": {
       "exportName": "FormControls.ColorPicker",
       "tier": 4,
