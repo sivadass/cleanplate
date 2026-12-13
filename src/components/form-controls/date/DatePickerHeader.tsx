@@ -61,7 +61,7 @@ const DatePickerHeader: React.FC<DatePickerHeaderProps> = ({
         }}
       >
         <span>{monthLabelShort}</span>
-        <Icon name="arrow_drop_down" size="small" aria-hidden />
+        <Icon name="keyboard_arrow_down" size="small" aria-hidden />
       </button>
       <button
         type="button"
@@ -99,7 +99,7 @@ const DatePickerHeader: React.FC<DatePickerHeaderProps> = ({
         }}
       >
         <span>{yearLabel}</span>
-        <Icon name="arrow_drop_down" size="small" aria-hidden />
+        <Icon name="keyboard_arrow_down" size="small" aria-hidden />
       </button>
       <button
         type="button"

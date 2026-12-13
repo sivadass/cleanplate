@@ -1207,7 +1207,7 @@ const Select: React.FC<SelectProps> = ({
               </button>
             )}
             <Icon
-              name={isOpen ? "arrow_drop_up" : "arrow_drop_down"}
+              name={isOpen ? "keyboard_arrow_up" : "keyboard_arrow_down"}
               className={`${styles["cp-select-field-arrow"]} arrow ${isOpen ? "up" : "down"}`}
               aria-hidden
             />
