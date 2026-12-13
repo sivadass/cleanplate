@@ -1,3 +1,5 @@
+@use "sass:map";
+
 $tones: (
   default: (base: var(--gray-500), solid: 100%, to: 80%, fg: 95%),
   info: (base: var(--info), solid: 80%, to: 60%, fg: 75%),
@@ -25,12 +27,12 @@ $tones: (
 
 @each $tone, $t in $tones {
   .cp-badge--#{$tone} {
-    --_base: var(--cp-badge-#{$tone}-color, #{map-get($t, base)});
-    --_fg: var(--cp-badge-#{$tone}-fg, color-mix(in srgb, var(--_base) #{map-get($t, fg)}, black));
+    --_base: var(--cp-badge-#{$tone}-color, #{map.get($t, base)});
+    --_fg: var(--cp-badge-#{$tone}-fg, color-mix(in srgb, var(--_base) #{map.get($t, fg)}, black));
     --_border: var(--cp-badge-#{$tone}-border, color-mix(in srgb, var(--_base) 45%, transparent));
     --_subtle: var(--cp-badge-#{$tone}-subtle-bg, color-mix(in srgb, var(--_base) 12%, white));
     --_strong: var(--cp-badge-#{$tone}-strong-bg, color-mix(in srgb, var(--_base) 55%, black));
-    --_solid: var(--cp-badge-#{$tone}-solid-bg, color-mix(in srgb, var(--_base) #{map-get($t, solid)}, black));
+    --_solid: var(--cp-badge-#{$tone}-solid-bg, color-mix(in srgb, var(--_base) #{map.get($t, solid)}, black));
 
     @if $tone == warning {
       --_on-solid: var(--cp-badge-#{$tone}-on-solid, var(--black));
@@ -40,7 +42,7 @@ $tones: (
       --_from: var(--cp-badge-#{$tone}-gradient-from, var(--_solid));
     }
 
-    --_to: var(--cp-badge-#{$tone}-gradient-to, color-mix(in srgb, var(--_base) #{map-get($t, to)}, black));
+    --_to: var(--cp-badge-#{$tone}-gradient-to, color-mix(in srgb, var(--_base) #{map.get($t, to)}, black));
   }
 }
 
@@ -91,4 +93,44 @@ $tones: (
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.5;
+}
+
+.cp-badge__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+
+// Three classes, to beat .cp-icon.cp-icon--medium (24px).
+.cp-badge .cp-badge__icon:global(.cp-icon) {
+  flex: none;
+  font-size: 16px;
+  font-variation-settings: "FILL" 1;
+}
+
+.cp-badge--outline,
+.cp-badge--subtle,
+.cp-badge--bordered {
+  .cp-badge__dot,
+  .cp-badge__icon:global(.cp-icon) {
+    color: var(--_base);
+  }
+}
+
+.cp-badge.cp-badge--disabled {
+  background: var(--gray-100);
+  color: var(--gray-400);
+
+  .cp-badge__dot,
+  .cp-badge__icon:global(.cp-icon) {
+    color: inherit;
+  }
+
+  &.cp-badge--outline,
+  &.cp-badge--bordered {
+    background: transparent;
+    border-color: var(--gray-200);
+  }
 }

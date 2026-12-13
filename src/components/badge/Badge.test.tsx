@@ -41,4 +41,20 @@ describe("Badge public classes", () => {
     rerender(<Badge label="x" shape="pill" />);
     expectPublicClass(root(), "cp-badge--pill");
   });
+
+  it("shows a hidden dot", () => {
+    const { container } = render(<Badge label="x" hasDot />);
+    expect(container.querySelector(".cp-badge__dot")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("prefers the icon over the dot", () => {
+    const { container } = render(<Badge label="x" hasDot prefixIcon="check_circle" />);
+    expect(container.querySelector(".cp-badge__icon")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".cp-badge__dot")).toBeNull();
+  });
+
+  it("sets the disabled class", () => {
+    const { container } = render(<Badge label="x" isDisabled />);
+    expectPublicClass(container.firstElementChild!, "cp-badge--disabled");
+  });
 });

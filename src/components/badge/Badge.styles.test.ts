@@ -7,9 +7,13 @@ describe("Badge styles", () => {
   it.each([
     "default", "info", "success", "warning", "error", "promo", "discovery",
     "outline", "subtle", "strong", "solid", "gradient", "bordered",
-    "rounded", "pill",
+    "rounded", "pill", "disabled",
   ])("has a rule for cp-badge--%s", (name) => {
     expect(css).toContain(`.cp-badge--${name}`);
+  });
+
+  it.each(["dot", "icon"])("has a rule for cp-badge__%s", (name) => {
+    expect(css).toContain(`.cp-badge__${name}`);
   });
 
   it("lets every tone be rethemed from its base token", () => {
