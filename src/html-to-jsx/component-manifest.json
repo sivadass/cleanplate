@@ -152,9 +152,18 @@
         "label": { "type": "string" },
         "variant": {
           "type": "enum",
-          "values": ["default", "info", "warning", "error", "success"],
+          "values": ["default", "info", "warning", "error", "success", "promo", "discovery"],
           "default": "default"
-        }
+        },
+        "appearance": {
+          "type": "enum",
+          "values": ["outline", "subtle", "strong", "solid", "gradient", "bordered"],
+          "default": "solid"
+        },
+        "shape": { "type": "enum", "values": ["rounded", "pill"], "default": "rounded" },
+        "hasDot": { "type": "boolean", "default": false },
+        "prefixIcon": { "type": "string" },
+        "isDisabled": { "type": "boolean", "default": false }
       }
     },
     "Avatar": {
