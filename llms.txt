@@ -212,9 +212,9 @@ All component documentation is located in the `docs/` folder. The following docu
 
 ### Badge Component
 - File: `docs/Badge.md`
-- Purpose: Short label with colored background for status, tags, or counts. Inline-block, five variants.
-- Key Features: label, variant (default, info, success, warning, error), className
-- Types: BadgeProps, BadgeVariant
+- Purpose: Short label for status, tags, or counts. Inline `<span>`; tone, appearance and shape are independent.
+- Key Features: label, variant (default, info, success, warning, error, promo, discovery), appearance (outline, subtle, strong, solid, gradient, bordered), shape (rounded, pill), hasDot, prefixIcon, isDisabled, className; themeable via `--cp-badge-*`
+- Types: BadgeProps, BadgeVariant, BadgeAppearance, BadgeShape
 - Related Components: Table (often in customRender for status columns), Container (layout for multiple badges)
 
 ### Pills Component

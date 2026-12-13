@@ -5,15 +5,16 @@ import { Badge, Container } from "../../index";
 
 # Badge
 
-The `Badge` component displays a short label with a colored background. Use it for status (e.g. success, error), tags, counts, or any small inline label. It supports five variants and optional custom class names.
+The `Badge` component is a short label for status, tags, or counts. Tone, appearance and shape are independent props.
 
 ## Features
 
-- **Label**: Text shown inside the badge; optional (can be empty)
-- **Variants**: `default`, `info`, `success`, `warning`, `error` for semantic colors (gray, blue, green, orange, red)
-- **Inline**: Renders as a small inline-block element; fits inside text or next to other elements
-- **Custom styling**: Optional `className` for layout or overrides
-- **Design system**: Uses design tokens for colors (e.g. `var(--blue)`, `var(--green)`)
+- **Tones** (`variant`): `default`, `info`, `success`, `warning`, `error`, `promo`, `discovery` (gray, blue, green, amber, red, pink, purple)
+- **Appearances**: `outline`, `subtle`, `strong`, `solid` (default), `gradient`, `bordered`
+- **Shapes**: `rounded` (default), `pill`
+- **Indicator**: `hasDot` or `prefixIcon`; decorative, so the label must carry the meaning
+- **Disabled**: `isDisabled` (visual only)
+- **Theming**: `--cp-badge-<tone>-color` rethemes a tone; see `docs/Badge.md` for all tokens
 
 ## Usage
 
@@ -40,46 +41,25 @@ const BasicBadge = () => <Badge label="New" />;
 
 ## Variants
 
-Use the `variant` prop to set the background color and semantic meaning:
-
-### Default
-
-Neutral gray; good for generic labels or drafts.
-
-```jsx
-<Badge label="Default" variant="default" />
-```
-
-### Info
-
-Blue; for informational or in-progress states.
-
 ```jsx
 <Badge label="Info" variant="info" />
-```
-
-### Success
-
-Green; for success, active, or completed states.
-
-```jsx
-<Badge label="Success" variant="success" />
-```
-
-### Warning
-
-Orange; for warnings or attention needed.
-
-```jsx
 <Badge label="Warning" variant="warning" />
+<Badge label="Discovery" variant="discovery" />
 ```
 
-### Error
-
-Red; for errors, failed, or destructive states.
+## Appearances and shapes
 
 ```jsx
-<Badge label="Error" variant="error" />
+<Badge label="Active" variant="success" appearance="outline" shape="pill" />
+<Badge label="Beta" variant="discovery" appearance="gradient" />
+```
+
+## Indicators and disabled
+
+```jsx
+<Badge label="Pending" variant="warning" appearance="subtle" hasDot />
+<Badge label="Passed" variant="success" appearance="bordered" prefixIcon="check_circle" />
+<Badge label="Archived" isDisabled />
 ```
 
 ## With Container
@@ -108,15 +88,15 @@ Pass `className` for layout or style overrides:
 
 ## Behavior
 
-- **Element**: Renders as a `<p>` with `display: inline-block` in styles so it sits inline with text or other elements.
-- **Label**: Optional; omit or pass an empty string if you only need the colored pill (e.g. for a dot indicator).
-- **Variants**: Each variant maps to a CSS class (e.g. `styles["success"]`) that sets the background color via design tokens.
+- **Element**: Renders as a 24px-high `<span>`, so it sits inline with text.
+- **Label**: A long label truncates with an ellipsis at 300px.
+- **Indicator**: The dot and icon are `aria-hidden`.
 
 ## Best practices
 
 1. **Short labels**: Keep text brief (e.g. "New", "Active", "Draft") so the badge stays compact.
 2. **Semantic variants**: Use `success` for positive states, `error` for failures, `warning` for caution, `info` for neutral/info.
-3. **Accessibility**: Ensure sufficient contrast; Badge uses white text on colored backgrounds by default.
+3. **Accessibility**: Default colors meet 4.5:1 text contrast (disabled excepted); check any color you override.
 4. **With Table**: Use Badge inside Table’s `customRender` for status columns (e.g. order status, user role).
 
 ## Props
