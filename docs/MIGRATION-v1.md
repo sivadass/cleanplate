@@ -32,6 +32,17 @@ Replace selectors that matched hash suffixes with the public `cp-*` name:
 
 Use the BEM-style modifiers documented in each component's `docs/<Component>.md` file (for example `cp-button--outline`, `cp-modal--large`).
 
+## Badge changes (1.0.0-beta.x)
+
+| Before | After |
+| --- | --- |
+| Root `<p>` | `<span>`; selectors such as `p.cp-badge` stop matching |
+| `warning` is orange | `warning` is amber with dark text |
+| No fixed height | 24px |
+| White text on every variant | Dark text on `warning`; some solid fills are darker to meet contrast |
+
+See `docs/Badge.md`.
+
 ## Button sizes (1.0.0-beta.x)
 
 - `small` remapped from 24px to **32px**; `medium` (default) from 50px to **44px**; `min-width: 96px` removed on medium.

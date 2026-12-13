@@ -305,6 +305,22 @@ function convertTaggedComponent(
     formatJsxProp(name, value),
   );
 
+  if (componentName === "Badge") {
+    if (!props.label) {
+      const text = $(element as never)
+        .clone()
+        .find(".cp-badge__icon, .cp-badge__dot")
+        .remove()
+        .end()
+        .text()
+        .trim();
+      if (text) {
+        propStrings.unshift(formatJsxProp("label", text));
+      }
+    }
+    return formatOpeningTag(entry.exportName, propStrings, true);
+  }
+
   const slotNames = entry.slots ?? [];
   const slotted = new Map<string, string>();
   const defaultChildren: string[] = [];

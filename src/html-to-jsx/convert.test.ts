@@ -201,3 +201,29 @@ describe("html-to-jsx fixtures", () => {
     });
   }
 });
+
+describe("Badge conversion", () => {
+  it("maps Badge props and drops painted children", () => {
+    const { jsx } = convertHtmlToJsx(
+      `<span data-cp="Badge" data-cp-label="Passed" data-cp-variant="success" data-cp-appearance="bordered" data-cp-prefix-icon="check_circle"><span class="cp-icon cp-badge__icon">check_circle</span><span class="cp-badge__label">Passed</span></span>`,
+      manifest,
+    );
+    expect(jsx).toBe(
+      '<Badge label="Passed" variant="success" appearance="bordered" prefixIcon="check_circle" />',
+    );
+  });
+
+  it("reads a Badge label from its text when the attribute is absent", () => {
+    const { jsx } = convertHtmlToJsx(
+      `<span data-cp="Badge"><span class="cp-badge__dot"></span><span class="cp-badge__label">New</span></span>`,
+      manifest,
+    );
+    expect(jsx).toBe('<Badge label="New" />');
+  });
+
+  it("rejects an illegal Badge appearance", () => {
+    expect(() =>
+      convertHtmlToJsx(`<span data-cp="Badge" data-cp-appearance="glass"></span>`, manifest),
+    ).toThrow(/appearance/);
+  });
+});

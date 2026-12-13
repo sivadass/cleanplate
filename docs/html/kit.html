@@ -109,14 +109,25 @@
     </section>
 
     <section id="kit-row-badge" class="kit-row">
-      <p
+      <span
         data-cp="Badge"
         data-cp-label="Info"
         data-cp-variant="info"
-        class="cp-badge cp-badge--info"
+        class="cp-badge cp-badge--info cp-badge--solid cp-badge--rounded"
       >
-        Info
-      </p>
+        <span class="cp-badge__label">Info</span>
+      </span>
+      <span
+        data-cp="Badge"
+        data-cp-label="Passed"
+        data-cp-variant="success"
+        data-cp-appearance="bordered"
+        data-cp-prefix-icon="check_circle"
+        class="cp-badge cp-badge--success cp-badge--bordered cp-badge--rounded"
+      >
+        <span class="cp-icon cp-badge__icon" aria-hidden="true">check_circle</span>
+        <span class="cp-badge__label">Passed</span>
+      </span>
     </section>
 
     <section id="kit-row-avatar" class="kit-row">
