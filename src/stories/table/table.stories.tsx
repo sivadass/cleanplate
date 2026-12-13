@@ -1,13 +1,15 @@
 import React from "react";
 import {
   Table,
+  Avatar,
   Badge,
+  Button,
   Container,
   Dropdown,
-  Button,
   Icon,
   MenuList,
   MediaObject,
+  ProgressBar,
   Typography,
 } from "../../index";
 import { SPACING_OPTIONS } from "../../constants/common";
@@ -20,104 +22,264 @@ const meta = {
   title: "atoms/Table/Playground",
   component: Table,
   parameters: {
-    layout: "centered",
+    layout: "padded",
   },
   argTypes: tableDocsArgTypes,
 };
 
-const defaultColumns: TableColumn[] = [
-  {
-    id: "name",
-    title: "Name",
-    widthPercentage: "40%",
-  },
-  {
-    id: "email",
-    title: "Email Address with longest column text",
-    widthPercentage: "40%",
-  },
-  {
-    id: "age",
-    title: "Age",
-    widthPercentage: "8%",
-    textAlign: "right",
-    customRender: (rowData: TableRow, _column: TableColumn) => (
-      <Container display="flex" justify="flex-end">
-        <Badge label={String(rowData.age)} variant="success" />
-      </Container>
-    ),
-  },
+const story = (description: string) => ({
+  docs: { description: { story: description } },
+});
+
+const Caption = ({ children }: { children: React.ReactNode }) => (
+  <Typography variant="h6" margin={["b-2", "t-4"]}>
+    {children}
+  </Typography>
+);
+
+const people: TableRow[] = [
+  { id: "1", name: "John Doe", email: "john@example.com", role: "Admin" },
+  { id: "2", name: "Jane Smith", email: "jane@example.com", role: "Editor" },
+  { id: "3", name: "Alex Lee", email: "alex@example.com", role: "Viewer" },
 ];
 
-const defaultData: TableRow[] = [
-  { name: "John Doe", age: 32, email: "john@doe.com", userCode: "B101" },
-  {
-    name: "Jane Doe",
-    age: 29,
-    email: "jane_is_oldest_member_of_out_group@doe.com",
-    userCode: "F2",
-  },
-  { name: "Jimmy Doe", age: 3, email: "jimmy@doe.com", userCode: "AB-12#99" },
+const peopleColumns: TableColumn[] = [
+  { id: "name", title: "Name" },
+  { id: "email", title: "Email" },
+  { id: "role", title: "Role" },
 ];
+
+const peopleMobileColumns = {
+  title: "name",
+  subtitle: "role",
+  description: "email",
+  mediaAvatar: "name",
+};
+
+/* ---------------------------------------------------------------- Playground */
 
 export const Default = {
   name: "Default",
+  parameters: story(
+    "The minimum setup is `columns` and `data`: each column `id` matches a row key. Use the controls to try the other props.",
+  ),
   argTypes: {
     variant: {
       options: ["default", "compact"],
       control: { type: "inline-radio" },
-      description: "Type of the Table",
     },
-    margin: {
-      options: SPACING_OPTIONS,
-      control: { type: "inline-check" },
-    },
-    padding: {
-      options: SPACING_OPTIONS,
-      control: { type: "inline-check" },
-    },
+    margin: { options: SPACING_OPTIONS, control: { type: "inline-check" } },
+    padding: { options: SPACING_OPTIONS, control: { type: "inline-check" } },
     cellVerticalAlign: {
       options: ["top", "middle", "bottom"],
       control: { type: "inline-radio" },
     },
-    onRowClick: { action: "onClick" },
     totalItems: { control: { type: "number", min: 0 } },
     currentPage: { control: { type: "number", min: 1 } },
-    rowsPerPage: { control: { type: "number", min: 0 } },
+    rowsPerPage: { control: { type: "number", min: 1 } },
   },
   args: {
-    columns: defaultColumns,
-    mobileColumns: {
-      title: "name",
-      mediaAvatar: "name",
-      mediaAvatarCodeText: "userCode",
-      description: "email",
-    },
-    data: defaultData,
+    columns: peopleColumns,
+    data: people,
+    mobileColumns: peopleMobileColumns,
   },
   render: (args: TableProps) => <Table {...args} />,
 };
 
-export const Mobile = {
-  name: "Mobile",
-  parameters: {
-    viewport: { defaultViewport: "mobile1" },
-  },
-  args: {
-    columns: defaultColumns,
-    mobileColumns: {
-      title: "name",
-      mediaAvatar: "name",
-      mediaAvatarCodeText: "userCode",
-      description: "email",
-      meta: "age",
-      descriptionLineClamp: 2,
-    },
-    data: [
-      { name: "John Doe", age: 32, email: "john@doe.com", userCode: "B101" },
-    ],
-  },
-  render: (args: TableProps) => <Table {...args} />,
+/* ------------------------------------------------------------------- Columns */
+
+const invoiceData: TableRow[] = [
+  { id: "1", invoice: "INV-1042", status: "Paid", amount: "$1,200.00" },
+  { id: "2", invoice: "INV-1043", status: "Overdue", amount: "$86.50" },
+  { id: "3", invoice: "INV-1044", status: "Draft", amount: "$14,030.00" },
+];
+
+const invoiceStatusVariant = {
+  Paid: "success",
+  Overdue: "error",
+  Draft: "default",
+} as const;
+
+export const ColumnAlignment = {
+  name: "Column alignment and widths",
+  parameters: story(
+    "`textAlign` aligns a column's header and cells, including `customRender` content. `widthPercentage` sets the column width; without it, columns share the space equally.",
+  ),
+  render: () => (
+    <Table
+      data={invoiceData}
+      mobileColumns={{
+        title: "invoice",
+        description: "status",
+        meta: "amount",
+        mediaIcon: "description",
+      }}
+      columns={[
+        { id: "invoice", title: "Left (default)", widthPercentage: "50%" },
+        {
+          id: "status",
+          title: "Center",
+          widthPercentage: "25%",
+          textAlign: "center",
+          customRender: (row) => (
+            <Badge
+              label={String(row.status)}
+              variant={
+                invoiceStatusVariant[
+                  row.status as keyof typeof invoiceStatusVariant
+                ]
+              }
+            />
+          ),
+        },
+        {
+          id: "amount",
+          title: "Right",
+          widthPercentage: "25%",
+          textAlign: "right",
+        },
+      ]}
+    />
+  ),
+};
+
+/* ------------------------------------------------------------------- Density */
+
+export const Density = {
+  name: "Density (default and compact)",
+  parameters: story(
+    '`variant="compact"` uses 14px body text and 12px header text for data-dense screens.',
+  ),
+  render: () => (
+    <>
+      <Caption>Default</Caption>
+      <Table columns={peopleColumns} data={people} />
+      <Caption>Compact</Caption>
+      <Table variant="compact" columns={peopleColumns} data={people} />
+    </>
+  ),
+};
+
+/* -------------------------------------------------------------- Custom cells */
+
+const projectData: TableRow[] = [
+  { id: "1", project: "Website refresh", owner: "Jane Smith", progress: 80 },
+  { id: "2", project: "Mobile onboarding", owner: "Alex Lee", progress: 45 },
+  { id: "3", project: "Billing migration", owner: "Sam Rivera", progress: 10 },
+];
+
+export const CustomCells = {
+  name: "Custom cells",
+  parameters: story(
+    "`customRender(row, column)` can return any node: avatars, progress bars, badges or buttons. A `Container` returned directly from it adds no padding of its own.",
+  ),
+  render: () => (
+    <Table
+      data={projectData}
+      cellVerticalAlign="middle"
+      mobileColumns={{
+        title: "project",
+        subtitle: "owner",
+        description: (row) => <ProgressBar value={Number(row.progress)} />,
+        mediaAvatar: "owner",
+      }}
+      columns={[
+        { id: "project", title: "Project", widthPercentage: "30%" },
+        {
+          id: "owner",
+          title: "Owner",
+          widthPercentage: "25%",
+          customRender: (row) => (
+            <Container display="flex" align="center" gap="2">
+              <Avatar size="small" name={String(row.owner)} />
+              <Typography variant="p">{String(row.owner)}</Typography>
+            </Container>
+          ),
+        },
+        {
+          id: "progress",
+          title: "Progress",
+          widthPercentage: "30%",
+          customRender: (row) => <ProgressBar value={Number(row.progress)} />,
+        },
+        {
+          id: "open",
+          title: "Action",
+          widthPercentage: "15%",
+          textAlign: "right",
+          customRender: (row) => (
+            <Button
+              variant="outline"
+              size="small"
+              aria-label={`Open ${String(row.project)}`}
+            >
+              Open
+            </Button>
+          ),
+        },
+      ]}
+    />
+  ),
+};
+
+/* -------------------------------------------------------------- Long content */
+
+export const LongContent = {
+  name: "Long content",
+  parameters: story(
+    "Columns have a fixed layout, so long text wraps inside its column instead of widening the table. Words can currently break mid-string.",
+  ),
+  render: () => (
+    <Table
+      columns={[
+        { id: "title", title: "Title", widthPercentage: "30%" },
+        { id: "detail", title: "Detail", widthPercentage: "70%" },
+      ]}
+      data={[
+        {
+          id: "1",
+          title: "A sentence",
+          detail:
+            "Leads platform reliability and observability, mentors the backend guild and writes internal tooling documentation that is much longer than anyone expects.",
+        },
+        {
+          id: "2",
+          title: "An unbroken string",
+          detail:
+            "https://example.com/a/very/long/path/without/any/spaces/that/keeps/going/and/going/until/it/has/to/wrap/somewhere",
+        },
+        { id: "3", title: "A missing value" },
+      ]}
+    />
+  ),
+};
+
+/* --------------------------------------------------------------- Interaction */
+
+const ClickableRowsDemo = () => {
+  const [selected, setSelected] = React.useState("none");
+
+  return (
+    <>
+      <Table
+        columns={peopleColumns}
+        data={people}
+        mobileColumns={peopleMobileColumns}
+        onRowClick={(row) => setSelected(String(row.name))}
+      />
+      <Typography variant="p" margin="t-2">
+        Last opened: <span data-testid="last-opened">{selected}</span>
+      </Typography>
+    </>
+  );
+};
+
+export const ClickableRows = {
+  name: "Clickable rows",
+  parameters: story(
+    "With `onRowClick`, rows show a pointer and can be focused with Tab and activated with Enter or Space. Without it, rows are not focusable.",
+  ),
+  render: () => <ClickableRowsDemo />,
 };
 
 const rowActionsData: TableRow[] = [
@@ -220,12 +382,10 @@ const rowActionsColumns: TableColumn[] = [
     widthPercentage: "14%",
     textAlign: "center",
     customRender: (rowData: TableRow) => (
-      <Container display="flex" justify="center">
-        <Badge
-          label={String(rowData.status)}
-          variant={rowData.status === "Active" ? "success" : "warning"}
-        />
-      </Container>
+      <Badge
+        label={String(rowData.status)}
+        variant={rowData.status === "Active" ? "success" : "warning"}
+      />
     ),
   },
   {
@@ -236,6 +396,35 @@ const rowActionsColumns: TableColumn[] = [
     customRender: (rowData: TableRow) => <RowActionsCell row={rowData} />,
   },
 ];
+
+export const RowActions = {
+  name: "Row actions (dropdown menu)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Per-row actions via an actions column: `customRender` with `Dropdown` (more_vert icon trigger) and `MenuList`. Use `stopPropagation` on the actions cell so opening the menu does not fire `onRowClick`.",
+      },
+    },
+  },
+  argTypes: {
+    onRowClick: { action: "onRowClick" },
+  },
+  render: (args: Pick<TableProps, "onRowClick">) => (
+    <Table
+      columns={rowActionsColumns}
+      data={rowActionsData}
+      onRowClick={args.onRowClick}
+      mobileColumns={{
+        title: "name",
+        description: "email",
+        meta: "role",
+        mediaAvatar: "name",
+        action: (row) => <RowActionsCell row={row} />,
+      }}
+    />
+  ),
+};
 
 const paginatedColumns: TableColumn[] = [
   { id: "name", title: "Name", widthPercentage: "35%" },
@@ -250,7 +439,11 @@ const allPaginatedRows: TableRow[] = Array.from({ length: 47 }, (_, index) => ({
   department: ["Engineering", "Design", "Sales", "Support"][index % 4],
 }));
 
-const PaginatedTableDemo = () => {
+const PaginatedTableDemo = ({
+  hidePagination = false,
+}: {
+  hidePagination?: boolean;
+}) => {
   const [currentPage, setCurrentPage] = React.useState(1);
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
 
@@ -260,6 +453,7 @@ const PaginatedTableDemo = () => {
   return (
     <Container width="full">
       <Table
+        hidePagination={hidePagination}
         columns={paginatedColumns}
         data={pageData}
         totalItems={allPaginatedRows.length}
@@ -295,30 +489,93 @@ export const WithPagination = {
   render: () => <PaginatedTableDemo />,
 };
 
-export const RowActions = {
-  name: "Row actions (dropdown menu)",
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Per-row actions via an actions column: `customRender` with `Dropdown` (more_vert icon trigger) and `MenuList`. Use `stopPropagation` on the actions cell so opening the menu does not fire `onRowClick`.",
-      },
-    },
+export const HiddenPagination = {
+  name: "Hidden built-in pagination",
+  parameters: story(
+    "`hidePagination` hides the built-in bar even when `totalItems` is set, for when you place `Pagination` yourself.",
+  ),
+  render: () => <PaginatedTableDemo hidePagination />,
+};
+
+/* ---------------------------------------------------------------- Appearance */
+
+export const Spacing = {
+  name: "Margin, padding and className",
+  parameters: story(
+    "`padding` (default `\"4\"`) and `margin` take spacing suffixes. `className` adds your own hook to the root.",
+  ),
+  render: () => (
+    <>
+      <Caption>Default padding</Caption>
+      <Table columns={peopleColumns} data={people} />
+      <Caption>padding="0", for use inside cards and panels</Caption>
+      <Table columns={peopleColumns} data={people} padding="0" />
+      <Caption>margin="b-4", padding={'{["x-6", "y-2"]}'}</Caption>
+      <Table
+        columns={peopleColumns}
+        data={people}
+        margin="b-4"
+        padding={["x-6", "y-2"]}
+        className="team-table"
+      />
+    </>
+  ),
+};
+
+/* -------------------------------------------------------------------- Mobile */
+
+const fileData: TableRow[] = [
+  {
+    id: "1",
+    name: "Q3 report",
+    kind: "description",
+    size: "2.4 MB",
+    updated: "Today",
+    summary:
+      "Revenue, retention and hiring numbers for the quarter, with notes from each team lead on what changed.",
   },
-  argTypes: {
-    onRowClick: { action: "onRowClick" },
+  {
+    id: "2",
+    name: "Brand photos",
+    kind: "image",
+    size: "118 MB",
+    updated: "Monday",
+    summary: "Raw shots from the office photo day.",
   },
-  render: (args: Pick<TableProps, "onRowClick">) => (
+];
+
+const fileColumns: TableColumn[] = [
+  { id: "name", title: "Name" },
+  { id: "size", title: "Size", textAlign: "right" },
+  { id: "updated", title: "Updated", textAlign: "right" },
+];
+
+export const Mobile = {
+  name: "Mobile list",
+  parameters: story(
+    "Below 768px, `mobileColumns` turns each row into a `MediaObject`. Slots take a row key or a function of the row. Narrow the window to see it here.",
+  ),
+  globals: { viewport: { value: "mobile1" } },
+  render: () => (
     <Table
-      columns={rowActionsColumns}
-      data={rowActionsData}
-      onRowClick={args.onRowClick}
+      columns={fileColumns}
+      data={fileData}
       mobileColumns={{
         title: "name",
-        description: "email",
-        meta: "role",
-        mediaAvatar: "name",
-        action: (row) => <RowActionsCell row={row} />,
+        subtitle: (row) => `${String(row.size)} file`,
+        description: "summary",
+        descriptionLineClamp: 2,
+        meta: "updated",
+        mediaIcon: (row) => String(row.kind),
+        action: (row) => (
+          <Button
+            variant="icon"
+            size="small"
+            aria-label={`Download ${String(row.name)}`}
+          >
+            <Icon name="download" size="small" />
+          </Button>
+        ),
       }}
     />
   ),
@@ -395,12 +652,10 @@ const verticalAlignColumns: TableColumn[] = [
     textAlign: "center",
     verticalAlign: "middle",
     customRender: (rowData: TableRow) => (
-      <Container display="flex" justify="center">
-        <Badge
-          label={String(rowData.status)}
-          variant={rowData.status === "Active" ? "success" : "warning"}
-        />
-      </Container>
+      <Badge
+        label={String(rowData.status)}
+        variant={rowData.status === "Active" ? "success" : "warning"}
+      />
     ),
   },
   {
@@ -437,10 +692,10 @@ export const CellVerticalAlignment = {
   render: (args: Pick<TableProps, "cellVerticalAlign" | "onRowClick">) => (
     <Container width="full" display="flex" gap="4">
       <Container width="full">
-        <Typography variant="p" margin="b-2" isBold>
-          Mixed cell content — toggle `cellVerticalAlign` or edit per-column
-          `verticalAlign` in the story source
-        </Typography>
+        <Caption>
+          Change cellVerticalAlign in the controls. Status and actions stay
+          centred because their columns set verticalAlign.
+        </Caption>
         <Table
           columns={verticalAlignColumns}
           data={verticalAlignData}

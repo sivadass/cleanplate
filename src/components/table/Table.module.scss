@@ -54,6 +54,48 @@
     }
   }
 
+  /*
+   * A Container used to lay out cell content must not add its own box to the
+   * cell. Only its default padding (p-4) is reset; other values still apply.
+   */
+  .cp-table-core td > .cp-container {
+    &:not(.cp-container--border) {
+      border-width: 0;
+    }
+
+    &.cp-p-4 {
+      padding: 0;
+    }
+  }
+
+  .cp-table-row--clickable {
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-brand-darkest);
+      outline-offset: -2px;
+    }
+  }
+
+  &.cp-table--compact {
+    th,
+    td {
+      font-size: var(--cp-font-size-sm);
+      line-height: var(--cp-font-leading-sm);
+    }
+
+    th .cp-typography,
+    td .cp-typography {
+      font-size: var(--cp-font-size-sm);
+      line-height: var(--cp-font-leading-sm);
+    }
+
+    th .cp-typography {
+      font-size: var(--cp-font-size-xs);
+      line-height: var(--cp-font-leading-xs);
+    }
+  }
+
   .cp-table-pagination-wrapper {
     margin-top: var(--space-4);
     padding-left: 0;
