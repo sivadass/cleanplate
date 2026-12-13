@@ -250,7 +250,6 @@ const Pagination: React.FC<PaginationProps> = ({
             placeholder="Rows per page"
             size="small"
             triggerClassName={styles["cp-pagination-rows-select-trigger"]}
-            contentsClassName={styles["cp-pagination-rows-select-content"]}
             options={rowsPerPageOptions}
             value={defaultRowsPerPage}
             clearable={false}

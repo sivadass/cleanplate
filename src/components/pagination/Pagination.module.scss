@@ -66,29 +66,8 @@
 }
 
 .cp-pagination-rows-select-trigger {
-  border-color: var(--primary-brand);
-  color: var(--primary-brand);
-
   &.cp-form-control,
   &.cp-select-field-header {
     width: auto;
-    border-color: var(--primary-brand);
-    color: var(--primary-brand);
-  }
-
-  [class*="icon"] {
-    color: var(--primary-brand);
-  }
-}
-
-.cp-pagination-rows-select-content {
-  width: 86px;
-  left: auto;
-  right: 0;
-  border-color: var(--primary-brand);
-
-  & > [class*="cp-select-field-option"] {
-    padding-left: 8px;
-    padding-right: 8px;
   }
 }
