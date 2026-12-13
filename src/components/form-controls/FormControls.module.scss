@@ -1480,6 +1480,9 @@ $cp-select-panel-hairline: rgb(235 236 239);
 
 .cp-radio-field {
   position: relative;
+  /* Option groups aren't text inputs: don't inherit the 240px field cap,
+     which wraps labels and horizontal rows while space is still free. */
+  max-width: var(--length-full);
 
   /* Reset fieldset chrome so it integrates with the field row. */
   border: none;
@@ -1717,6 +1720,9 @@ $cp-select-panel-hairline: rgb(235 236 239);
 
 .cp-checkbox-field {
   position: relative;
+  /* Option groups aren't text inputs: don't inherit the 240px field cap,
+     which wraps labels and horizontal rows while space is still free. */
+  max-width: var(--length-full);
 
   border: none;
   padding: 0;
