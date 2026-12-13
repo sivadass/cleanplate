@@ -6,10 +6,6 @@
   letter-spacing: var(--cp-font-tracking-ui);
   color: var(--black);
 
-  &.cp-typography--bold {
-    font-weight: var(--cp-font-weight-bold);
-  }
-
   &.cp-typography--h1 {
     font-size: var(--cp-font-size-4xl);
     font-weight: var(--cp-font-weight-bold);
@@ -71,6 +67,11 @@
     font-weight: var(--cp-font-weight-regular);
     line-height: var(--cp-font-leading-xs);
     letter-spacing: var(--cp-font-tracking-caption);
+  }
+
+  /* Must follow the variant rules: same specificity, so order decides. */
+  &.cp-typography--bold {
+    font-weight: var(--cp-font-weight-bold);
   }
 
   &.cp-typography--align-left {

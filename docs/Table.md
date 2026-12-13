@@ -218,7 +218,10 @@ const columns = [
 - **Required:** `columns` and `data` are required. Each column must have `id` and `title`; row keys should match `id` for default cell display.
 - **Pagination:** Built-in Pagination is shown when `totalItems` > 0 and `hidePagination` is false. Pass `onPageChange` and optionally `onRowsPerPageChange`; keep `currentPage` and `rowsPerPage` in parent state. Page buttons and the rows-per-page Select are locked to **small** (32px); Pagination has no `size` prop. The pagination bar sits `var(--space-4)` (16px) below the table and has no horizontal padding.
 - **Mobile:** When viewport width < 768px and `mobileColumns` is set, each row renders as a `MediaObject`. Map row keys to `title`, `subtitle`, `description`, `meta`, and media fields (`mediaAvatar`, `mediaAvatarCodeText`, `mediaIcon`, `mediaImage`), or use resolvers / `action` for custom per-row UI. Static MediaObject props (`descriptionLineClamp`, `margin`, `padding`, etc.) pass through unchanged.
-- **Column alignment:** `textAlign` controls horizontal alignment per column. `cellVerticalAlign` sets the table default for vertical alignment; override per column with `verticalAlign` on `TableColumn`.
+- **Clickable rows:** With `onRowClick`, rows are focusable and activate with Enter or Space. Controls inside a row must call `stopPropagation` on click. Rows are keyed by `id` when present.
+- **Container in cells:** A `Container` returned directly from `customRender` gets no default padding or invisible border. This includes an explicit `padding="4"`; use another value if you need padding.
+- **Compact:** `variant="compact"` uses 14px body text and 12px header text.
+- **Column alignment:** `textAlign` controls horizontal alignment per column, including `customRender` content. Content that sets its own alignment (for example a flex `Container` with `justify`) keeps it. `cellVerticalAlign` sets the table default for vertical alignment; override per column with `verticalAlign` on `TableColumn`.
 - **customRender:** Receives `(rowData, column)` and returns a React node; use for badges, buttons, or any custom cell content.
 - **Spacing:** `margin` and `padding` use the suffix API; the component adds the `m-` and `p-` prefixes via `getSpacingClass`.
 

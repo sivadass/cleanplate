@@ -3,7 +3,6 @@ import styles from "./Table.module.scss";
 import utilStyles from "../../styles/utils.module.scss";
 import {
   getSpacingClass,
-  getUniqueId,
   isNotEmptyObject,
 } from "../../utils/common";
 import { SPACING_OPTIONS } from "../../constants/common";
@@ -228,6 +227,12 @@ function buildMobileMediaObjectProps(
   };
 }
 
+function getRowKey(row: TableRow, index: number): React.Key {
+  return typeof row.id === "string" || typeof row.id === "number"
+    ? row.id
+    : index;
+}
+
 const Table: React.FC<TableProps> = ({
   variant,
   margin = "0",
@@ -296,7 +301,7 @@ const Table: React.FC<TableProps> = ({
   const tableClasses = getClassNames(
     styles["cp-table"],
     {
-      [styles[variant ?? "default"]]: variant,
+      [styles["cp-table--compact"]]: variant === "compact",
     },
     marginClass,
     paddingClass,
@@ -321,6 +326,22 @@ const Table: React.FC<TableProps> = ({
     }
   };
 
+  const isRowClickable = typeof onRowClick === "function";
+
+  const handleRowKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    rowData: TableRow,
+  ) => {
+    // Ignore keys coming from buttons, links or inputs inside the row.
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      handleRowClick(rowData);
+    }
+  };
+
   useEffect(() => {
     const handleResize = () => setViewportWidth(window.innerWidth);
     window.addEventListener("resize", handleResize);
@@ -331,16 +352,20 @@ const Table: React.FC<TableProps> = ({
     <div {...dataCp} className={tableClasses}>
       {canShowMobileColumns && mobileColumns ? (
         <div className={styles["cp-table-mobile-columns"]}>
-          {data?.map((row) => {
-            const rowId = getUniqueId();
-            return (
-              <MediaObject
-                key={rowId}
-                {...buildMobileMediaObjectProps(mobileColumns, row)}
-                onClick={() => handleRowClick(row)}
-              />
-            );
-          })}
+          {data?.map((row, index) => (
+            <MediaObject
+              key={getRowKey(row, index)}
+              {...buildMobileMediaObjectProps(mobileColumns, row)}
+              {...(isRowClickable && {
+                className: styles["cp-table-row--clickable"],
+                role: "button",
+                tabIndex: 0,
+                onClick: () => handleRowClick(row),
+                onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) =>
+                  handleRowKeyDown(event, row),
+              })}
+            />
+          ))}
         </div>
       ) : (
         <table className={styles["cp-table-core"]}>
@@ -372,12 +397,20 @@ const Table: React.FC<TableProps> = ({
             </tr>
           </thead>
           <tbody>
-            {data?.map((d) => {
-              const rowId = getUniqueId();
+            {data?.map((d, index) => {
               return (
-                <tr key={rowId} onClick={() => handleRowClick(d)}>
+                <tr
+                  key={getRowKey(d, index)}
+                  {...(isRowClickable && {
+                    className: styles["cp-table-row--clickable"],
+                    tabIndex: 0,
+                    onClick: () => handleRowClick(d),
+                    onKeyDown: (
+                      event: React.KeyboardEvent<HTMLTableRowElement>,
+                    ) => handleRowKeyDown(event, d),
+                  })}
+                >
                   {columns?.map((column) => {
-                    const columnId = getUniqueId();
                     const columnClassName = getColumnVerticalAlignClass(
                       column,
                       cellVerticalAlign,
@@ -385,9 +418,12 @@ const Table: React.FC<TableProps> = ({
                     const columnWidthStyle = getColumnWidthStyle(column);
                     return (
                       <td
-                        key={columnId}
+                        key={column.id}
                         className={columnClassName}
-                        style={columnWidthStyle}
+                        style={{
+                          ...columnWidthStyle,
+                          textAlign: column.textAlign ?? "left",
+                        }}
                       >
                         {column.customRender ? (
                           column.customRender(d, column)

@@ -1,4 +1,4 @@
-import { Meta, ArgTypes } from "@storybook/addon-docs/blocks";
+import { Meta, ArgTypes, Canvas } from "@storybook/addon-docs/blocks";
 import { Table, Badge, Container } from "../../index";
 import * as TableStories from "./table.stories";
 
@@ -18,6 +18,56 @@ The `Table` component displays structured data in a table with configurable colu
 - **Row click**: Optional `onRowClick(rowData)` for clickable rows
 - **Spacing**: Margin via suffix API (e.g. `"0"` → m-0)
 - **Design system**: Uses Typography, Container, Pagination, MediaObject
+
+## Examples
+
+### Basic
+
+<Canvas of={TableStories.Default} />
+
+### Column alignment and widths
+
+<Canvas of={TableStories.ColumnAlignment} />
+
+### Density
+
+<Canvas of={TableStories.Density} />
+
+### Vertical alignment
+
+<Canvas of={TableStories.CellVerticalAlignment} />
+
+### Custom cells
+
+<Canvas of={TableStories.CustomCells} />
+
+### Long content
+
+<Canvas of={TableStories.LongContent} />
+
+### Clickable rows
+
+<Canvas of={TableStories.ClickableRows} />
+
+### Row actions
+
+<Canvas of={TableStories.RowActions} />
+
+### Pagination
+
+<Canvas of={TableStories.WithPagination} />
+
+### Hidden pagination
+
+<Canvas of={TableStories.HiddenPagination} />
+
+### Spacing
+
+<Canvas of={TableStories.Spacing} />
+
+### Mobile list
+
+<Canvas of={TableStories.Mobile} />
 
 ## Usage
 
@@ -107,7 +157,7 @@ Each column is an object with:
     <tr>
       <td><code>textAlign</code></td>
       <td><code>"left" | "center" | "right"</code></td>
-      <td>Horizontal alignment for header and cells; default <code>"left"</code></td>
+      <td>Horizontal alignment for header and cells, including <code>customRender</code> content; default <code>"left"</code></td>
     </tr>
     <tr>
       <td><code>verticalAlign</code></td>
@@ -140,9 +190,7 @@ const columns = [
     widthPercentage: "50%",
     textAlign: "right",
     customRender: (rowData, column) => (
-      <Container display="flex" justify="flex-end">
-        <Badge label={String(rowData.status)} variant="success" />
-      </Container>
+      <Badge label={String(rowData.status)} variant="success" />
     ),
   },
 ];
@@ -164,7 +212,7 @@ Standard table density.
 
 ### Compact
 
-Tighter spacing for dense data.
+Smaller text (14px body, 12px header) for dense data.
 
 ```jsx
 <Table
@@ -284,7 +332,7 @@ Set **hidePagination** to `true` to hide the pagination bar even when `totalItem
 
 ## Row click
 
-Use `onRowClick` to handle clicks on a row (the whole row is clickable):
+Use `onRowClick` to handle clicks on a row (the whole row is clickable, and can be activated with Enter or Space):
 
 ```jsx
 <Table
