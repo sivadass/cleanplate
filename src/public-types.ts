@@ -27,7 +27,7 @@ export type {
   ButtonMargin,
   SpacingOption as ButtonSpacingOption,
 } from "./components/button";
-export type { BadgeProps, BadgeVariant } from "./components/badge";
+export type { BadgeProps, BadgeVariant, BadgeAppearance, BadgeShape } from "./components/badge";
 export type { IconProps, IconSize, IconColor } from "./components/icon";
 export type {
   ContainerProps,
