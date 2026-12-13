@@ -1,7 +1,6 @@
 import React from "react";
 import Icon from "../icon";
 import styles from "./MenuList.module.scss";
-import Animated from "../animated";
 import { SPACING_OPTIONS } from "../../constants/common";
 import { getSpacingClass } from "../../utils/common";
 import getClassNames from "../../utils/get-class-names";
@@ -94,16 +93,13 @@ const MenuList: React.FC<MenuListProps> = ({
         <ul className={styles[`cp-menu-list--${direction}`]}>
           {items?.map((item, index) => {
             const isActive = item.value === activeItem;
-            const delay = index * 100;
             return (
-              <Animated
-                as="li"
+              <li
                 key={item.value}
                 className={
                   isActive ? styles["cp-menu-list-item--active"] : undefined
                 }
-                delay={delay}
-                animationType="fade-in-left"
+                style={{ animationDelay: `${index * 100}ms` }}
               >
                 <a href={item.value} onClick={(e) => handleMenuClick(e, item)}>
                   {item?.icon && (
@@ -119,7 +115,7 @@ const MenuList: React.FC<MenuListProps> = ({
                     {item.label}
                   </Typography>
                 </a>
-              </Animated>
+              </li>
             );
           })}
         </ul>

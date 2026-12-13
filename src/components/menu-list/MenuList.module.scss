@@ -15,6 +15,28 @@
   }
 }
 
+/* CSS-only entrance: items must never depend on JS to become visible, since
+   menus render inside drawers that start off screen. */
+@keyframes cp-menu-list-item-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.cp-menu-list-wrapper li {
+  margin: 0;
+  animation: cp-menu-list-item-in 300ms ease-in backwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 .cp-menu-list a,
 .cp-menu-list-wrapper a {
   text-decoration: none;

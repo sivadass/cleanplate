@@ -80,7 +80,8 @@ const Animated: React.FC<AnimatedProps> = ({
     if (!el) return;
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries[0].isIntersecting) {
+      // Records can arrive batched (oldest first), so check all of them.
+      if (entries.some((entry) => entry.isIntersecting)) {
         setVisible(true);
         observer.unobserve(el);
       }

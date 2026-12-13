@@ -41,4 +41,11 @@ describe("MenuList public classes", () => {
     );
     expect(container.querySelector("[data-cp]")).toBeNull();
   });
+
+  it("does not hide items behind a visibility observer", () => {
+    const { container } = render(
+      <MenuList items={[{ label: "Home", value: "home" }]} />,
+    );
+    expect(container.querySelector("li")?.className).not.toMatch(/cp-animated/);
+  });
 });
