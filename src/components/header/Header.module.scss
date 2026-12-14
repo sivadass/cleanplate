@@ -12,6 +12,17 @@
     max-height: 44px;
     width: auto;
   }
+  &-logo-button {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--primary-brand);
+      outline-offset: 2px;
+    }
+  }
   @media (max-width: 1024px) {
     padding-left: 8px;
     &-wrapper {
