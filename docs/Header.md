@@ -7,6 +7,7 @@ Purpose: Responsive navigation header with logo, menu items, and customizable le
 | Prop | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | logoUrl | string | no | — | URL for the logo image (shown when headerLeft is not provided). |
+| onLogoClick | () => void | no | — | Called when the logo is clicked; renders the `logoUrl` image as a button. Ignored when headerLeft is provided. |
 | activeMenuItem | string | no | — | Value of the currently active menu item (matches item.value). |
 | onMenuItemClick | (item: MenuListItem) => void | no | — | Called when a menu item is clicked; receives the clicked item. |
 | className | string | no | "" | Additional class names for the root element. |
@@ -40,6 +41,7 @@ type HeaderMargin = string | SpacingOption[];
 ```typescript
 interface HeaderProps {
   logoUrl?: string;
+  onLogoClick?: () => void;
   activeMenuItem?: string;
   onMenuItemClick?: (item: MenuListItem) => void;
   className?: string;
@@ -79,6 +81,14 @@ const AppHeader = () => {
     />
   );
 };
+```
+
+### Clickable logo
+
+`navigate` is your router's navigation function. With **`AppShell`**, pass `onLogoClick` inside `header={{ ... }}`.
+
+```jsx
+<Header logoUrl="/logo.svg" menuItems={MENU_ITEMS} onLogoClick={() => navigate("/")} />
 ```
 
 ### With AppShell (desktop nav in sidebar only)
@@ -133,6 +143,7 @@ Prefer **`Dropdown`** with **`Avatar`** as **`trigger`** and **`content`** that 
 ## Behavior Notes
 
 - **menuItems:** Required; each item has label, value, optional icon (Material icon name).
+- **onLogoClick:** When provided with `logoUrl`, the logo becomes a keyboard-focusable button labelled "Go to home".
 - **headerLeft / headerCenter / headerRight:** When provided, replace the default logo, MenuList, or right slot.
 - **AppShell:** If you pass **`header`** as **`HeaderProps`** to **`AppShell`**, configure **`headerRight`** the same way as a standalone **`Header`** (recommended account dropdown structure does not change).
 - **showCenterMenu:** When `false`, the center column is empty on desktop (unless `headerCenter` is set). `menuItems` is still used for the mobile overlay.

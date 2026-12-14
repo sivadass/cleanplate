@@ -88,6 +88,7 @@ const meta = {
       control: "text",
       description: "URL for the logo image (shown when headerLeft is not provided)",
     },
+    onLogoClick: { action: "onLogoClick" },
     size: {
       options: SIZE_OPTIONS,
       control: { type: "select" },

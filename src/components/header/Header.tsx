@@ -70,6 +70,11 @@ const DRAWER_TRANSITION_CONFIG = {
 export interface HeaderProps {
   /** URL for the logo image (shown when headerLeft is not provided) */
   logoUrl?: string;
+  /**
+   * Called when the logo is clicked. When provided, the `logoUrl` image is
+   * rendered inside a button. Has no effect when `headerLeft` replaces the logo.
+   */
+  onLogoClick?: () => void;
   /** Value of the currently active menu item */
   activeMenuItem?: string;
   /** Called when a menu item is clicked */
@@ -100,6 +105,7 @@ export interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({
   logoUrl,
+  onLogoClick,
   activeMenuItem,
   onMenuItemClick,
   className = "",
@@ -162,6 +168,10 @@ const Header: React.FC<HeaderProps> = ({
     className
   );
 
+  const logo = logoUrl ? (
+    <img className={styles["cp-header-logo"]} src={logoUrl} alt="" />
+  ) : null;
+
   const handleOpenMobileMenu = () => {
     setIsMobileMenuOpen(true);
   };
@@ -188,9 +198,18 @@ const Header: React.FC<HeaderProps> = ({
           </Button>
           {headerLeft ? (
             headerLeft
-          ) : logoUrl ? (
-            <img className={styles["cp-header-logo"]} src={logoUrl} alt="" />
-          ) : null}
+          ) : logo && onLogoClick ? (
+            <button
+              type="button"
+              className={styles["cp-header-logo-button"]}
+              onClick={onLogoClick}
+              aria-label="Go to home"
+            >
+              {logo}
+            </button>
+          ) : (
+            logo
+          )}
         </div>
         <div className={styles["cp-header-center"]}>
           {headerCenter ??

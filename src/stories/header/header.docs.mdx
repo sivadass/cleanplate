@@ -10,6 +10,7 @@ The `Header` component provides a responsive navigation header with logo, menu i
 ## Features
 
 - **Logo:** `logoUrl` for default left content, or `headerLeft` for custom content
+- **Clickable logo:** `onLogoClick` turns the `logoUrl` image into a button (e.g. to navigate home); ignored when `headerLeft` is provided
 - **Menu items:** `menuItems` (label, value, optional icon) drive center nav and mobile menu
 - **showCenterMenu:** Set `false` to hide the desktop center nav (e.g. when using AppShell’s sidebar); `menuItems` still powers the mobile menu
 - **Slots:** `headerLeft`, `headerCenter`, `headerRight` for custom content
