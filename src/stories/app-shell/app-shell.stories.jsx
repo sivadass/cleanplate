@@ -206,6 +206,55 @@ export const SidebarOnly = {
   },
 };
 
+const SIDEBAR_GROUPS = [
+  {
+    id: "workspace",
+    label: "Workspace",
+    items: DEFAULT_MENU_ITEMS.slice(0, 3),
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    collapsible: true,
+    items: DEFAULT_MENU_ITEMS.slice(3, 5),
+  },
+  {
+    id: "help",
+    label: "Help",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: DEFAULT_MENU_ITEMS.slice(5),
+  },
+];
+
+export const GroupedSidebar = {
+  name: "Grouped sidebar",
+  render: () => {
+    const [activeItem, setActiveItem] = React.useState("/");
+    return (
+      <AppShell
+        sidebar={{
+          groups: SIDEBAR_GROUPS,
+          activeItem,
+          onMenuClick: (item) => setActiveItem(item.value),
+          variant: "light",
+        }}
+        sidebarWidth="252px"
+      >
+        <Container padding="4">
+          <Typography variant="h5" margin="b-2">
+            Grouped sidebar
+          </Typography>
+          <Typography variant="p">
+            Labeled groups; Billing and Help are collapsible. Collapse state is
+            shared between the desktop sidebar and the mobile drawer.
+          </Typography>
+        </Container>
+      </AppShell>
+    );
+  },
+};
+
 export const HeaderAndFooterOnly = {
   name: "Header and footer only",
   render: () => (

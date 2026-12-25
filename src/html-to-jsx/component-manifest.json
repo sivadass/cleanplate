@@ -286,6 +286,7 @@
           "values": ["horizontal", "vertical"],
           "default": "horizontal"
         },
+        "animated": { "type": "boolean", "default": true },
         "margin": { "type": "string" }
       }
     },

@@ -19,7 +19,8 @@ import type { VirtualElement } from "@floating-ui/react-dom";
 import Header from "../header";
 import Footer from "../footer";
 import MenuList from "../menu-list";
-import type { MenuListItem } from "../menu-list";
+import { useCollapsedGroups } from "../../utils/use-collapsed-groups";
+import type { MenuListGroup, MenuListItem } from "../menu-list";
 import type { MenuListSize, MenuListVariant } from "../menu-list";
 import type { HeaderProps } from "../header";
 import type { FooterProps } from "../footer";
@@ -36,8 +37,19 @@ const APP_SHELL_SIDEBAR_MOBILE_MQ = "(max-width: 1024px)";
 
 /** Sidebar configuration: MenuList as vertical nav. Direction is always "vertical". */
 export interface AppShellSidebarConfig {
-  /** Menu items for the sidebar navigation */
-  items: MenuListItem[];
+  /** Menu items for the sidebar navigation. Ignored when `groups` is set. */
+  items?: MenuListItem[];
+  /** Labeled (optionally collapsible) groups of menu items. Takes precedence over `items`. */
+  groups?: MenuListGroup[];
+  /** Item entrance animation and collapse transitions. Default `true`. */
+  animated?: boolean;
+  /**
+   * Controlled collapse state, keyed by group id. When omitted, AppShell keeps
+   * it so the desktop sidebar and mobile drawer stay in sync.
+   */
+  collapsedGroups?: Record<string, boolean>;
+  /** Called when a collapsible group is toggled */
+  onGroupToggle?: (groupId: string, collapsed: boolean) => void;
   /** Value of the currently active item */
   activeItem?: string;
   /** Called when a menu item is clicked */
@@ -115,13 +127,21 @@ const leftEdgePositionReference: VirtualElement = {
 function SidebarVerticalMenu({
   config,
   onMenuClick,
+  collapsedGroups,
+  onGroupToggle,
 }: {
   config: AppShellSidebarConfig;
   onMenuClick?: (item: MenuListItem) => void;
+  collapsedGroups?: Record<string, boolean>;
+  onGroupToggle?: (groupId: string, collapsed: boolean) => void;
 }) {
   return (
     <MenuList
       items={config.items}
+      groups={config.groups}
+      animated={config.animated}
+      collapsedGroups={collapsedGroups}
+      onGroupToggle={onGroupToggle}
       activeItem={config.activeItem}
       onMenuClick={onMenuClick ?? config.onMenuClick}
       direction="vertical"
@@ -155,7 +175,7 @@ const AppShell: React.FC<AppShellProps> = ({
       // The inner Header renders with sticky={false}, so record a sticky
       // header that came from `header.sticky` here instead.
       stickyHeader:
-        stickyHeaderProp ?? (headerProps?.sticky ? true : undefined),
+        stickyHeaderProp ?? (headerProps?.sticky || undefined),
       stickySidebar: stickySidebarProp,
       mobileSidebarDrawer: mobileSidebarDrawerProp,
       mobileSidebarDrawerLabel,
@@ -177,6 +197,7 @@ const AppShell: React.FC<AppShellProps> = ({
   const stickySidebar = stickySidebarProp ?? stickyHeader;
   const headerWrapperRef = useRef<HTMLDivElement>(null);
   const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
+  const hasHeader = Boolean(header);
 
   // The sticky sidebar sits below a sticky header, so track the header's
   // height (it can change with size, wrapping content or breakpoints).
@@ -192,7 +213,7 @@ const AppShell: React.FC<AppShellProps> = ({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [stickySidebar, stickyHeader, header]);
+  }, [stickySidebar, stickyHeader, hasHeader]);
   const renderedHeader: React.ReactNode = headerProps
     ? <Header {...headerProps} sticky={false} />
     : (header as React.ReactNode);
@@ -204,6 +225,12 @@ const AppShell: React.FC<AppShellProps> = ({
 
   const isMobileSidebarBreakpoint = useMediaQuery(APP_SHELL_SIDEBAR_MOBILE_MQ);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  // One collapse state for both sidebar MenuLists (desktop + drawer), which
+  // also survives the drawer remounting on every open.
+  const [sidebarCollapsedGroups, handleSidebarGroupToggle] = useCollapsedGroups(
+    sidebar?.collapsedGroups,
+    sidebar?.onGroupToggle,
+  );
   /** Post-mount open visuals (backdrop fade + drawer slide). */
   const [mobileDrawerEntered, setMobileDrawerEntered] = useState(false);
   /** Keeps the portaled drawer mounted until the close transition finishes. */
@@ -303,6 +330,14 @@ const AppShell: React.FC<AppShellProps> = ({
     [sidebar, beginCloseMobileDrawer],
   );
 
+  const desktopSidebarMenu = sidebar && (
+    <SidebarVerticalMenu
+      config={sidebar}
+      collapsedGroups={sidebarCollapsedGroups}
+      onGroupToggle={handleSidebarGroupToggle}
+    />
+  );
+
   const mobileDrawerMounted =
     drawerEnabled && (mobileDrawerOpen || mobileDrawerExitAnimating);
 
@@ -342,10 +377,10 @@ const AppShell: React.FC<AppShellProps> = ({
           >
             {stickySidebar ? (
               <div className={styles["cp-app-shell__sidebar-inner"]}>
-                <SidebarVerticalMenu config={sidebar} />
+                {desktopSidebarMenu}
               </div>
             ) : (
-              <SidebarVerticalMenu config={sidebar} />
+              desktopSidebarMenu
             )}
           </aside>
         )}
@@ -414,6 +449,8 @@ const AppShell: React.FC<AppShellProps> = ({
                     <SidebarVerticalMenu
                       config={sidebar}
                       onMenuClick={handleMobileMenuClick}
+                      collapsedGroups={sidebarCollapsedGroups}
+                      onGroupToggle={handleSidebarGroupToggle}
                     />
                   </div>
                 </div>

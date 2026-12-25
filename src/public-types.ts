@@ -109,6 +109,7 @@ export type {
 export type {
   MenuListProps,
   MenuListItem,
+  MenuListGroup,
   MenuListSize,
   MenuListVariant,
   MenuListDirection,

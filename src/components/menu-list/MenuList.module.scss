@@ -37,6 +37,11 @@
   }
 }
 
+/* `animated={false}`: no entrance, no collapse transition. */
+.cp-menu-list--static li {
+  animation: none;
+}
+
 .cp-menu-list a,
 .cp-menu-list-wrapper a {
   text-decoration: none;
@@ -108,5 +113,131 @@
   .cp-menu-list-item-label,
   .cp-typography.cp-menu-list-item-label {
     color: var(--white);
+  }
+}
+
+/* ---------- Groups ---------- */
+
+.cp-menu-list-groups {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.cp-menu-list-groups--vertical {
+  flex-direction: column;
+}
+
+.cp-menu-list-groups--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.cp-menu-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cp-menu-list-group-label,
+.cp-menu-list .cp-typography.cp-menu-list-group-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  font-size: var(--cp-font-size-xs);
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* Label-only titles are neutral; the toggle variant below is interactive. */
+  color: var(--text-muted);
+}
+
+.cp-menu-list-group-toggle {
+  color: var(--primary-brand);
+  opacity: 0.7;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-medium);
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--primary-brand-light);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--primary-brand);
+    outline-offset: 2px;
+    opacity: 1;
+  }
+}
+
+.cp-menu-list-groups--vertical .cp-menu-list-group-toggle {
+  max-width: 220px;
+}
+
+.cp-menu-list-group-chevron,
+.cp-menu-list .cp-icon.cp-menu-list-group-chevron {
+  flex-shrink: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: inherit;
+  transition: transform 200ms ease;
+}
+
+.cp-menu-list-group--collapsed .cp-menu-list-group-chevron {
+  transform: rotate(-90deg);
+}
+
+/* Grid 0fr/1fr collapse: animates to content height without measuring.
+   `visibility` drops collapsed items from tab order and the a11y tree. */
+.cp-menu-list-group-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 200ms ease,
+    visibility 0s linear 0s;
+}
+
+.cp-menu-list-group-body-inner {
+  min-height: 0;
+  overflow: hidden;
+
+  /* Inset ring: the overflow above would clip the default outside one. */
+  a:focus-visible {
+    outline: 2px solid var(--primary-brand);
+    outline-offset: -2px;
+  }
+
+  .cp-menu-list-item--active a:focus-visible {
+    outline-color: var(--white);
+  }
+}
+
+.cp-menu-list-group--collapsed .cp-menu-list-group-body {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms ease,
+    visibility 0s linear 200ms;
+}
+
+.cp-menu-list--static .cp-menu-list-group-body,
+.cp-menu-list--static .cp-menu-list-group-chevron {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-menu-list-group-body,
+  .cp-menu-list-group-chevron {
+    transition: none;
   }
 }
