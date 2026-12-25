@@ -8,6 +8,8 @@ Purpose: Full-page layout that combines an optional Header (top), optional Foote
 | --- | --- | --- | --- | --- |
 | children | ReactNode | yes | — | Main content (page area). |
 | header | ReactNode \| HeaderProps | no | — | Top bar: pass Header props object or custom ReactNode. Omit to hide header. |
+| stickyHeader | boolean | no | *see below* | Pins the header to the top of the viewport while the page scrolls. Defaults to `header.sticky` when `header` is `HeaderProps`, otherwise `false`. |
+| stickySidebar | boolean | no | *see below* | Keeps the sidebar nav in view while the page scrolls, pinned below the sticky header (or at the top). Scrolls on its own when taller than the viewport. Defaults to the resolved `stickyHeader` value. |
 | footer | ReactNode \| FooterProps | no | — | Bottom bar: pass Footer props object or custom ReactNode. Omit to hide footer. |
 | sidebar | AppShellSidebarConfig | no | — | Sidebar config (MenuList as vertical nav on the left). Omit to hide sidebar. |
 | sidebarWidth | string | no | "240px" | Width of the sidebar (e.g. "240px", "16rem"). |
@@ -34,6 +36,8 @@ interface AppShellSidebarConfig {
 interface AppShellProps {
   children: React.ReactNode;
   header?: React.ReactNode | HeaderProps;
+  stickyHeader?: boolean;
+  stickySidebar?: boolean;
   footer?: React.ReactNode | FooterProps;
   sidebar?: AppShellSidebarConfig;
   sidebarWidth?: string;
@@ -201,6 +205,9 @@ Use the same **`headerRight`** account menu pattern as in the full dashboard exa
 - **No root spacing props:** AppShell does not expose margin/padding; use `className` or `contentClassName` for layout.
 
 
+
+- **Sticky header:** `stickyHeader` (or `header={{ sticky: true, ... }}`) adds `cp-app-shell__header--sticky` to the header wrapper (`position: sticky; top: 0; z-index: var(--cp-z-sticky)`). Sticky is applied to the wrapper, not the inner `Header`, because a sticky element can only move within its parent. Works with custom ReactNode headers too. Background defaults to `var(--white)`; override with `--cp-header-sticky-bg`.
+- **Sticky sidebar:** `stickySidebar` (defaults to the resolved `stickyHeader`) adds `cp-app-shell__sidebar--sticky` to the `<aside>` and wraps the menu in `cp-app-shell__sidebar-inner`, which is `position: sticky` at `top: var(--cp-app-shell-sticky-top)`. AppShell measures the sticky header's height (ResizeObserver) into that variable, so the sidebar sits right below it; without a sticky header it is `0px`. The inner wrapper has `max-height` of the remaining viewport and scrolls on its own; the aside still stretches full height so its border runs the whole page. Desktop only — the sidebar is hidden at ≤1024px.
 
 ## HTML prototype
 

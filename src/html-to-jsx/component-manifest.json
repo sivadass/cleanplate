@@ -353,6 +353,7 @@
         "logoUrl": { "type": "string" },
         "activeMenuItem": { "type": "string" },
         "showCenterMenu": { "type": "boolean", "default": true },
+        "sticky": { "type": "boolean", "default": false },
         "size": {
           "type": "enum",
           "values": ["small", "medium", "large"]
@@ -548,6 +549,8 @@
           "values": ["desktop", "mobile-drawer"]
         },
         "sidebarWidth": { "type": "string", "default": "272px" },
+        "stickyHeader": { "type": "boolean" },
+        "stickySidebar": { "type": "boolean" },
         "mobileSidebarDrawer": { "type": "boolean" },
         "mobileSidebarDrawerLabel": {
           "type": "string",

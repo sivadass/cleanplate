@@ -23,7 +23,22 @@ describe("emitDataCp", () => {
     });
   });
 
-  it("emits boolean true only", () => {
+  it("emits false when it differs from an undefined default", () => {
+    expect(
+      emitDataCp(
+        true,
+        "AppShell",
+        { stickyHeader: true, stickySidebar: false },
+        { stickyHeader: undefined, stickySidebar: undefined },
+      ),
+    ).toEqual({
+      "data-cp": "AppShell",
+      "data-cp-sticky-header": "true",
+      "data-cp-sticky-sidebar": "false",
+    });
+  });
+
+  it("skips booleans equal to their default", () => {
     expect(
       emitDataCp(
         true,

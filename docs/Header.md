@@ -19,6 +19,7 @@ Purpose: Responsive navigation header with logo, menu items, and customizable le
 | size | "small" \| "medium" \| "large" | no | — | Size of the header. |
 | variant | "light" \| "dark" | no | — | Visual variant. |
 | margin | string \| SpacingOption[] | no | — | Spacing suffix(s) for outer margin; component adds m- prefix. |
+| sticky | boolean | no | false | Pins the header to the top of the viewport while the page scrolls (`position: sticky; top: 0`) with an opaque background. Inside `AppShell`, use `stickyHeader` instead. |
 
 ## Types
 
@@ -53,6 +54,7 @@ interface HeaderProps {
   size?: HeaderSize;
   variant?: HeaderVariant;
   margin?: HeaderMargin;
+  sticky?: boolean;
 }
 ```
 
@@ -152,6 +154,7 @@ Prefer **`Dropdown`** with **`Avatar`** as **`trigger`** and **`content`** that 
 - **Scroll lock:** While the mobile drawer is open, background page scroll is locked.
 - **onMenuItemClick:** Called with the clicked item; mobile menu closes on click.
 - **Margin:** Uses the suffix API (e.g. `"0"` → m-0).
+- **sticky:** Adds `cp-header-sticky` (`position: sticky; top: 0; z-index: var(--cp-z-sticky)`). Sticky only works within the parent element, so render the header as a direct child of the scrolling container (e.g. at the top of `body` content), not inside a wrapper of its own height. The background defaults to `var(--white)`; override with the `--cp-header-sticky-bg` custom property. Inside **`AppShell`**, use `stickyHeader` (or `header={{ sticky: true, ... }}`) — AppShell applies sticky to its own header wrapper.
 
 
 

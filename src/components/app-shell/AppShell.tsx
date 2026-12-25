@@ -53,6 +53,19 @@ export interface AppShellProps {
   children: React.ReactNode;
   /** Top bar: pass Header props or custom ReactNode. Omit to hide header. */
   header?: React.ReactNode | HeaderProps;
+  /**
+   * When true, the header stays pinned to the top of the viewport while the
+   * page scrolls. Defaults to `header.sticky` when `header` is `HeaderProps`,
+   * otherwise `false`.
+   */
+  stickyHeader?: boolean;
+  /**
+   * When true, the sidebar navigation stays in view while the page scrolls,
+   * pinned below the header (or at the top when the header is not sticky) and
+   * scrolling on its own when taller than the viewport. Defaults to the
+   * resolved `stickyHeader` value.
+   */
+  stickySidebar?: boolean;
   /** Bottom bar: pass Footer props or custom ReactNode. Omit to hide footer. */
   footer?: React.ReactNode | FooterProps;
   /** Sidebar config (MenuList as vertical nav on the left). Omit to hide sidebar. */
@@ -122,6 +135,8 @@ function SidebarVerticalMenu({
 const AppShell: React.FC<AppShellProps> = ({
   children,
   header,
+  stickyHeader: stickyHeaderProp,
+  stickySidebar: stickySidebarProp,
   footer,
   sidebar,
   sidebarWidth = "272px",
@@ -130,27 +145,56 @@ const AppShell: React.FC<AppShellProps> = ({
   className = "",
   contentClassName = "",
 }) => {
+  const headerProps = isHeaderProps(header) ? header : null;
   const prototypeEnabled = usePrototypeAttributes();
   const dataCp = emitDataCp(
     prototypeEnabled,
     "AppShell",
     {
       sidebarWidth,
+      // The inner Header renders with sticky={false}, so record a sticky
+      // header that came from `header.sticky` here instead.
+      stickyHeader:
+        stickyHeaderProp ?? (headerProps?.sticky ? true : undefined),
+      stickySidebar: stickySidebarProp,
       mobileSidebarDrawer: mobileSidebarDrawerProp,
       mobileSidebarDrawerLabel,
       contentClassName,
     },
     {
       sidebarWidth: "272px",
+      stickyHeader: undefined,
+      stickySidebar: undefined,
       mobileSidebarDrawer: undefined,
       mobileSidebarDrawerLabel: "Main navigation",
       contentClassName: "",
     },
   );
   const rootClassName = getClassNames(styles["cp-app-shell"], className);
-  const headerProps = isHeaderProps(header) ? header : null;
+  // Sticky is applied to the wrapper: a sticky Header inside a wrapper of the
+  // same height would have no room to stick.
+  const stickyHeader = stickyHeaderProp ?? headerProps?.sticky ?? false;
+  const stickySidebar = stickySidebarProp ?? stickyHeader;
+  const headerWrapperRef = useRef<HTMLDivElement>(null);
+  const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
+
+  // The sticky sidebar sits below a sticky header, so track the header's
+  // height (it can change with size, wrapping content or breakpoints).
+  useLayoutEffect(() => {
+    const el = headerWrapperRef.current;
+    if (!stickySidebar || !stickyHeader || !el) {
+      setStickyHeaderHeight(0);
+      return;
+    }
+    const measure = () => setStickyHeaderHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [stickySidebar, stickyHeader, header]);
   const renderedHeader: React.ReactNode = headerProps
-    ? <Header {...headerProps} />
+    ? <Header {...headerProps} sticky={false} />
     : (header as React.ReactNode);
 
   const headerProvidesMobileNav = headerProps !== null;
@@ -263,9 +307,25 @@ const AppShell: React.FC<AppShellProps> = ({
     drawerEnabled && (mobileDrawerOpen || mobileDrawerExitAnimating);
 
   return (
-    <div {...dataCp} className={rootClassName}>
+    <div
+      {...dataCp}
+      className={rootClassName}
+      style={
+        stickySidebar
+          ? ({
+              "--cp-app-shell-sticky-top": `${stickyHeaderHeight}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       {header !== undefined && (
-        <div className={styles["cp-app-shell__header"]}>
+        <div
+          ref={headerWrapperRef}
+          className={getClassNames(
+            styles["cp-app-shell__header"],
+            stickyHeader && styles["cp-app-shell__header--sticky"],
+          )}
+        >
           {renderedHeader}
         </div>
       )}
@@ -273,11 +333,20 @@ const AppShell: React.FC<AppShellProps> = ({
       <div className={styles["cp-app-shell__body"]}>
         {sidebar !== undefined && (
           <aside
-            className={styles["cp-app-shell__sidebar"]}
+            className={getClassNames(
+              styles["cp-app-shell__sidebar"],
+              stickySidebar && styles["cp-app-shell__sidebar--sticky"],
+            )}
             style={{ width: sidebarWidth }}
             aria-label="Main navigation"
           >
-            <SidebarVerticalMenu config={sidebar} />
+            {stickySidebar ? (
+              <div className={styles["cp-app-shell__sidebar-inner"]}>
+                <SidebarVerticalMenu config={sidebar} />
+              </div>
+            ) : (
+              <SidebarVerticalMenu config={sidebar} />
+            )}
           </aside>
         )}
 

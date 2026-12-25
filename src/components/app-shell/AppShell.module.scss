@@ -8,6 +8,13 @@
 
   .cp-app-shell__header {
     flex-shrink: 0;
+
+    &--sticky {
+      position: sticky;
+      top: 0;
+      z-index: var(--cp-z-sticky);
+      background: var(--cp-header-sticky-bg, var(--white, #fff));
+    }
   }
 
   .cp-app-shell__body {
@@ -25,6 +32,24 @@
       @media (max-width: 1024px) {
         display: none;
       }
+
+      // The aside keeps stretching (full-length border); the inner wrapper
+      // sticks. Overflow must be visible here or sticky has nothing to stick to.
+      &--sticky {
+        overflow: visible;
+        padding: 0;
+      }
+    }
+
+    .cp-app-shell__sidebar-inner {
+      position: sticky;
+      top: var(--cp-app-shell-sticky-top, 0px);
+      box-sizing: border-box;
+      max-height: calc(100vh - var(--cp-app-shell-sticky-top, 0px));
+      max-height: calc(100dvh - var(--cp-app-shell-sticky-top, 0px));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--space-4);
     }
 
     .cp-app-shell__main {
