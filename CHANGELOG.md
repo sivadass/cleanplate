@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+---
+
+## [1.0.0] - 2026-12-26
+
+**First stable release.** Install with `npm install cleanplate`. Upgrading from a beta? Read [`docs/MIGRATION-v1.md`](docs/MIGRATION-v1.md).
+
 ### Changed
 
 - **`Badge`:** root is a `<span>` (was `<p>`), height is 24px, `warning` is amber with dark text, and some solid fills are darker to meet contrast. See `docs/MIGRATION-v1.md`.
@@ -11,6 +17,14 @@
 - **`Badge`:** `appearance` and `shape` props, `promo` and `discovery` tones, `hasDot`, `prefixIcon`, `isDisabled`, and `--cp-badge-*` theme tokens. See `docs/Badge.md`.
 - **`FeedbackState`:** new `success` variant, and an animated SVG backdrop behind `icon` that changes per variant (`empty`, `error`, `success`). The animation plays once on mount and is disabled under `prefers-reduced-motion`. Icon sizes are now 54 / 60 / 72px (small / medium / large) with a softened tone. See `docs/FeedbackState.md`.
 - **`FormControls.Time`:** time picker with scroll columns (hour, minute, optional seconds, AM/PM). `value` / `defaultValue` are 24-hour `"HH:mm"` / `"HH:mm:ss"` strings or `null`; `onChange` fires on every pick. Props: `use12Hours`, `showSeconds`, `minuteStep`, `secondStep`, `clearable`, `readOnly`, `name`. Exports `TimeProps`. See `docs/FormControls.md`.
+- **`Header`:** `onLogoClick` prop. When set, the `logoUrl` image renders as a button, so apps (including `AppShell` through `header` props) can navigate home from the logo. See `docs/Header.md`.
+- **`Header`:** `sticky` prop (`position: sticky`, `top: 0`, opaque background; override with `--cp-header-sticky-bg`). The mobile menu overlay and drawer use the drawer z-index tokens so they paint above a sticky header.
+- **`AppShell`:** `stickyHeader` (defaults to `header.sticky`) and `stickySidebar` (defaults to `stickyHeader`). The sticky sidebar sits below the measured header height and scrolls on its own. The sidebar also accepts `groups`, `animated`, `collapsedGroups`, and `onGroupToggle`, and shares collapse state between sidebar and mobile drawer. See `docs/AppShell.md`.
+- **`MenuList`:** `groups` prop for labeled sections. Groups can be collapsible, with `defaultCollapsed`, controlled `collapsedGroups`, and `onGroupToggle`; the group holding `activeItem` stays expanded. `animated` turns off the entrance and collapse animation; the stagger skips collapsed groups and is capped at 800ms. Exports `MenuListGroup`. See `docs/MenuList.md`.
+
+### Fixed
+
+- **HTML prototype round-trip:** `data-cp` output now emits `"false"` for booleans whose default is `true`, so explicit overrides survive HTML → JSX conversion.
 
 ---
 

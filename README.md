@@ -2,7 +2,7 @@
 
 **A headless React UI framework** — reusable, accessible components you can style to match your brand. No opinionated theme; you bring the look and feel.
 
-> **Beta:** `1.0.0-beta.6` is the current beta. Install with an exact semver pin (`npm install cleanplate@1.0.0-beta.6`) until stable `1.0.0` ships. See [`docs/MIGRATION-v1.md`](docs/MIGRATION-v1.md).
+> **1.0.0 is out.** This is the first stable release. Upgrading from 0.x or a 1.0 beta? See [`docs/MIGRATION-v1.md`](docs/MIGRATION-v1.md) and the [CHANGELOG](CHANGELOG.md).
 
 - [Installation](#installation)
 - [Quick start](#quick-start)
@@ -35,6 +35,8 @@ yarn add cleanplate
 ```
 
 Published packages: [npm — cleanplate](https://www.npmjs.com/package/cleanplate)
+
+Bundle size: [Bundlephobia — cleanplate](https://bundlephobia.com/package/cleanplate)
 
 ---
 
@@ -119,7 +121,7 @@ import { FormControls } from "cleanplate";
 />
 ```
 
-Other form primitives: `TextArea`, `Checkbox`, `Radio`, `Date`, `File`, `Toggle`, etc.
+Other form primitives: `TextArea`, `Checkbox`, `Radio`, `Date`, `Time`, `File`, `Toggle`, etc.
 
 ### Example: Icon
 
@@ -151,8 +153,10 @@ import { Icon } from "cleanplate";
 | ConfirmDialog  | Confirmation modals |
 | Container      | Layout, spacing, flex |
 | Dropdown       | Menus, floating panels |
+| FeedbackState  | Empty, error, and success states for a region |
+| FilterBar      | Search, select, and date-range filters above a table or list |
 | Footer         | App footer |
-| FormControls   | Input, Select, TextArea, Checkbox, etc. |
+| FormControls   | Input, Select, TextArea, Checkbox, Date, Time, etc. |
 | Header         | App header with nav |
 | Icon           | Material Symbols icons |
 | MediaObject    | Media + title + description |
@@ -163,6 +167,7 @@ import { Icon } from "cleanplate";
 | Pills          | Tags/chips |
 | ProgressBar    | Progress indicator |
 | Spinner        | Loading indicator |
+| Statistic      | KPI / metric tiles for dashboards |
 | Stepper        | Multi-step flows |
 | Table          | Tabular data |
 | Toast          | Transient messages |
@@ -214,7 +219,7 @@ Documentation for **coding agents** and LLMs ships with the npm package alongsid
 
 - **Index:** `node_modules/cleanplate/llms.txt` — component list, conventions, and links to each doc file.
 - **Per-component docs:** `node_modules/cleanplate/docs/<ComponentName>.md` — props, types, examples, behavior.
-- **Migration (1.0 beta):** `node_modules/cleanplate/docs/MIGRATION-v1.md` — public `cp-*` CSS, spacing suffixes, prototype attributes.
+- **Migration (1.0):** `node_modules/cleanplate/docs/MIGRATION-v1.md` — public `cp-*` CSS, spacing suffixes, prototype attributes.
 
 **Agent workflow:** read `node_modules/cleanplate/llms.txt` first, then open the specific files under `node_modules/cleanplate/docs/` (not imports alone).
 
@@ -237,7 +242,7 @@ The published package does not include `scripts/`. Build helpers (`generate-icon
 
 CDN mirrors of the published tarball work well for prompts and CI; pin the semver you depend on:
 
-- **Beta pin:** `https://unpkg.com/cleanplate@1.0.0-beta.6/llms.txt` · `https://unpkg.com/cleanplate@1.0.0-beta.6/dist/index.css` · `https://unpkg.com/cleanplate@1.0.0-beta.6/dist/tokens.css`
+- **Pinned (1.0.0):** `https://unpkg.com/cleanplate@1.0.0/llms.txt` · `https://unpkg.com/cleanplate@1.0.0/dist/index.css` · `https://unpkg.com/cleanplate@1.0.0/dist/tokens.css`
 - **Latest:** [unpkg — `llms.txt`](https://unpkg.com/cleanplate@latest/llms.txt) · [jsDelivr — `llms.txt`](https://cdn.jsdelivr.net/npm/cleanplate@latest/llms.txt)
 
 Human-facing Storybook: [cleanplate.sivadass.in](https://cleanplate.sivadass.in).
