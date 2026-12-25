@@ -101,6 +101,14 @@ export interface HeaderProps {
   variant?: HeaderVariant;
   /** Spacing suffix(s) for outer margin; component adds m- prefix */
   margin?: HeaderMargin;
+  /**
+   * When true, the header sticks to the top of the viewport while the page
+   * scrolls (`position: sticky; top: 0`) and gets an opaque background.
+   * Sticky only works within the parent element, so the header must be a
+   * direct child of the scrolling container. Inside `AppShell`, use
+   * `AppShell`'s `stickyHeader` instead.
+   */
+  sticky?: boolean;
 }
 
 const Header: React.FC<HeaderProps> = ({
@@ -117,6 +125,7 @@ const Header: React.FC<HeaderProps> = ({
   variant,
   margin,
   menuItems,
+  sticky = false,
 }) => {
   const prototypeEnabled = usePrototypeAttributes();
   const dataCp = emitDataCp(
@@ -130,6 +139,7 @@ const Header: React.FC<HeaderProps> = ({
       size,
       variant,
       margin,
+      sticky,
     },
     {
       logoUrl: undefined,
@@ -138,6 +148,7 @@ const Header: React.FC<HeaderProps> = ({
       size: undefined,
       variant: undefined,
       margin: undefined,
+      sticky: false,
     },
   );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -164,6 +175,7 @@ const Header: React.FC<HeaderProps> = ({
     styles["cp-header"],
     size && styles[size],
     variant && styles[variant],
+    sticky && styles["cp-header-sticky"],
     marginClass,
     className
   );

@@ -19,7 +19,8 @@ import type { VirtualElement } from "@floating-ui/react-dom";
 import Header from "../header";
 import Footer from "../footer";
 import MenuList from "../menu-list";
-import type { MenuListItem } from "../menu-list";
+import { useCollapsedGroups } from "../../utils/use-collapsed-groups";
+import type { MenuListGroup, MenuListItem } from "../menu-list";
 import type { MenuListSize, MenuListVariant } from "../menu-list";
 import type { HeaderProps } from "../header";
 import type { FooterProps } from "../footer";
@@ -36,8 +37,19 @@ const APP_SHELL_SIDEBAR_MOBILE_MQ = "(max-width: 1024px)";
 
 /** Sidebar configuration: MenuList as vertical nav. Direction is always "vertical". */
 export interface AppShellSidebarConfig {
-  /** Menu items for the sidebar navigation */
-  items: MenuListItem[];
+  /** Menu items for the sidebar navigation. Ignored when `groups` is set. */
+  items?: MenuListItem[];
+  /** Labeled (optionally collapsible) groups of menu items. Takes precedence over `items`. */
+  groups?: MenuListGroup[];
+  /** Item entrance animation and collapse transitions. Default `true`. */
+  animated?: boolean;
+  /**
+   * Controlled collapse state, keyed by group id. When omitted, AppShell keeps
+   * it so the desktop sidebar and mobile drawer stay in sync.
+   */
+  collapsedGroups?: Record<string, boolean>;
+  /** Called when a collapsible group is toggled */
+  onGroupToggle?: (groupId: string, collapsed: boolean) => void;
   /** Value of the currently active item */
   activeItem?: string;
   /** Called when a menu item is clicked */
@@ -53,6 +65,19 @@ export interface AppShellProps {
   children: React.ReactNode;
   /** Top bar: pass Header props or custom ReactNode. Omit to hide header. */
   header?: React.ReactNode | HeaderProps;
+  /**
+   * When true, the header stays pinned to the top of the viewport while the
+   * page scrolls. Defaults to `header.sticky` when `header` is `HeaderProps`,
+   * otherwise `false`.
+   */
+  stickyHeader?: boolean;
+  /**
+   * When true, the sidebar navigation stays in view while the page scrolls,
+   * pinned below the header (or at the top when the header is not sticky) and
+   * scrolling on its own when taller than the viewport. Defaults to the
+   * resolved `stickyHeader` value.
+   */
+  stickySidebar?: boolean;
   /** Bottom bar: pass Footer props or custom ReactNode. Omit to hide footer. */
   footer?: React.ReactNode | FooterProps;
   /** Sidebar config (MenuList as vertical nav on the left). Omit to hide sidebar. */
@@ -102,13 +127,21 @@ const leftEdgePositionReference: VirtualElement = {
 function SidebarVerticalMenu({
   config,
   onMenuClick,
+  collapsedGroups,
+  onGroupToggle,
 }: {
   config: AppShellSidebarConfig;
   onMenuClick?: (item: MenuListItem) => void;
+  collapsedGroups?: Record<string, boolean>;
+  onGroupToggle?: (groupId: string, collapsed: boolean) => void;
 }) {
   return (
     <MenuList
       items={config.items}
+      groups={config.groups}
+      animated={config.animated}
+      collapsedGroups={collapsedGroups}
+      onGroupToggle={onGroupToggle}
       activeItem={config.activeItem}
       onMenuClick={onMenuClick ?? config.onMenuClick}
       direction="vertical"
@@ -122,6 +155,8 @@ function SidebarVerticalMenu({
 const AppShell: React.FC<AppShellProps> = ({
   children,
   header,
+  stickyHeader: stickyHeaderProp,
+  stickySidebar: stickySidebarProp,
   footer,
   sidebar,
   sidebarWidth = "272px",
@@ -130,27 +165,57 @@ const AppShell: React.FC<AppShellProps> = ({
   className = "",
   contentClassName = "",
 }) => {
+  const headerProps = isHeaderProps(header) ? header : null;
   const prototypeEnabled = usePrototypeAttributes();
   const dataCp = emitDataCp(
     prototypeEnabled,
     "AppShell",
     {
       sidebarWidth,
+      // The inner Header renders with sticky={false}, so record a sticky
+      // header that came from `header.sticky` here instead.
+      stickyHeader:
+        stickyHeaderProp ?? (headerProps?.sticky || undefined),
+      stickySidebar: stickySidebarProp,
       mobileSidebarDrawer: mobileSidebarDrawerProp,
       mobileSidebarDrawerLabel,
       contentClassName,
     },
     {
       sidebarWidth: "272px",
+      stickyHeader: undefined,
+      stickySidebar: undefined,
       mobileSidebarDrawer: undefined,
       mobileSidebarDrawerLabel: "Main navigation",
       contentClassName: "",
     },
   );
   const rootClassName = getClassNames(styles["cp-app-shell"], className);
-  const headerProps = isHeaderProps(header) ? header : null;
+  // Sticky is applied to the wrapper: a sticky Header inside a wrapper of the
+  // same height would have no room to stick.
+  const stickyHeader = stickyHeaderProp ?? headerProps?.sticky ?? false;
+  const stickySidebar = stickySidebarProp ?? stickyHeader;
+  const headerWrapperRef = useRef<HTMLDivElement>(null);
+  const [stickyHeaderHeight, setStickyHeaderHeight] = useState(0);
+  const hasHeader = Boolean(header);
+
+  // The sticky sidebar sits below a sticky header, so track the header's
+  // height (it can change with size, wrapping content or breakpoints).
+  useLayoutEffect(() => {
+    const el = headerWrapperRef.current;
+    if (!stickySidebar || !stickyHeader || !el) {
+      setStickyHeaderHeight(0);
+      return;
+    }
+    const measure = () => setStickyHeaderHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [stickySidebar, stickyHeader, hasHeader]);
   const renderedHeader: React.ReactNode = headerProps
-    ? <Header {...headerProps} />
+    ? <Header {...headerProps} sticky={false} />
     : (header as React.ReactNode);
 
   const headerProvidesMobileNav = headerProps !== null;
@@ -160,6 +225,12 @@ const AppShell: React.FC<AppShellProps> = ({
 
   const isMobileSidebarBreakpoint = useMediaQuery(APP_SHELL_SIDEBAR_MOBILE_MQ);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  // One collapse state for both sidebar MenuLists (desktop + drawer), which
+  // also survives the drawer remounting on every open.
+  const [sidebarCollapsedGroups, handleSidebarGroupToggle] = useCollapsedGroups(
+    sidebar?.collapsedGroups,
+    sidebar?.onGroupToggle,
+  );
   /** Post-mount open visuals (backdrop fade + drawer slide). */
   const [mobileDrawerEntered, setMobileDrawerEntered] = useState(false);
   /** Keeps the portaled drawer mounted until the close transition finishes. */
@@ -259,13 +330,37 @@ const AppShell: React.FC<AppShellProps> = ({
     [sidebar, beginCloseMobileDrawer],
   );
 
+  const desktopSidebarMenu = sidebar && (
+    <SidebarVerticalMenu
+      config={sidebar}
+      collapsedGroups={sidebarCollapsedGroups}
+      onGroupToggle={handleSidebarGroupToggle}
+    />
+  );
+
   const mobileDrawerMounted =
     drawerEnabled && (mobileDrawerOpen || mobileDrawerExitAnimating);
 
   return (
-    <div {...dataCp} className={rootClassName}>
+    <div
+      {...dataCp}
+      className={rootClassName}
+      style={
+        stickySidebar
+          ? ({
+              "--cp-app-shell-sticky-top": `${stickyHeaderHeight}px`,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
       {header !== undefined && (
-        <div className={styles["cp-app-shell__header"]}>
+        <div
+          ref={headerWrapperRef}
+          className={getClassNames(
+            styles["cp-app-shell__header"],
+            stickyHeader && styles["cp-app-shell__header--sticky"],
+          )}
+        >
           {renderedHeader}
         </div>
       )}
@@ -273,11 +368,20 @@ const AppShell: React.FC<AppShellProps> = ({
       <div className={styles["cp-app-shell__body"]}>
         {sidebar !== undefined && (
           <aside
-            className={styles["cp-app-shell__sidebar"]}
+            className={getClassNames(
+              styles["cp-app-shell__sidebar"],
+              stickySidebar && styles["cp-app-shell__sidebar--sticky"],
+            )}
             style={{ width: sidebarWidth }}
             aria-label="Main navigation"
           >
-            <SidebarVerticalMenu config={sidebar} />
+            {stickySidebar ? (
+              <div className={styles["cp-app-shell__sidebar-inner"]}>
+                {desktopSidebarMenu}
+              </div>
+            ) : (
+              desktopSidebarMenu
+            )}
           </aside>
         )}
 
@@ -345,6 +449,8 @@ const AppShell: React.FC<AppShellProps> = ({
                     <SidebarVerticalMenu
                       config={sidebar}
                       onMenuClick={handleMobileMenuClick}
+                      collapsedGroups={sidebarCollapsedGroups}
+                      onGroupToggle={handleSidebarGroupToggle}
                     />
                   </div>
                 </div>

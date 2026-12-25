@@ -13,6 +13,7 @@ The `Header` component provides a responsive navigation header with logo, menu i
 - **Clickable logo:** `onLogoClick` turns the `logoUrl` image into a button (e.g. to navigate home); ignored when `headerLeft` is provided
 - **Menu items:** `menuItems` (label, value, optional icon) drive center nav and mobile menu
 - **showCenterMenu:** Set `false` to hide the desktop center nav (e.g. when using AppShell’s sidebar); `menuItems` still powers the mobile menu
+- **Sticky:** `sticky` pins the header to the top while the page scrolls (inside AppShell, use AppShell’s `stickyHeader`)
 - **Slots:** `headerLeft`, `headerCenter`, `headerRight` for custom content
 - **User menu:** For account actions in `headerRight`, use **`Dropdown`** + **`Avatar`** trigger and the **user meta + vertical `MenuList`** pattern in **`docs/Dropdown.md`** (same when **`header`** is passed to **`AppShell`**)
 - **Active state:** `activeMenuItem` and `onMenuItemClick` for navigation

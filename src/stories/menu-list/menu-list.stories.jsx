@@ -16,6 +16,155 @@ const DEFAULT_ITEMS = [
   { label: "Support", value: "/support", icon: "call" },
 ];
 
+const GROUPS = [
+  { label: "Workspace", items: DEFAULT_ITEMS.slice(0, 3) },
+  {
+    id: "billing",
+    label: "Billing",
+    collapsible: true,
+    items: DEFAULT_ITEMS.slice(3, 5),
+  },
+  {
+    id: "help",
+    label: "Help",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: DEFAULT_ITEMS.slice(5),
+  },
+];
+
+const LABEL_ONLY_GROUPS = [
+  {
+    id: "overview",
+    label: "Overview",
+    items: [
+      { label: "Dashboard", value: "/dashboard", icon: "speed" },
+      { label: "Inbox", value: "/inbox", icon: "inbox" },
+      { label: "Calendar", value: "/calendar", icon: "calendar_month" },
+    ],
+  },
+  {
+    id: "work",
+    label: "Work",
+    items: [
+      { label: "Projects", value: "/projects", icon: "folder" },
+      { label: "Tasks", value: "/tasks", icon: "task_alt" },
+      { label: "Documents", value: "/documents", icon: "description" },
+    ],
+  },
+  {
+    id: "finance",
+    label: "Finance",
+    items: [
+      { label: "Invoices", value: "/invoices", icon: "receipt_long" },
+      { label: "Payments", value: "/payments", icon: "payments" },
+      { label: "Expenses", value: "/expenses", icon: "account_balance_wallet" },
+    ],
+  },
+  {
+    id: "people",
+    label: "People",
+    items: [
+      { label: "Team", value: "/team", icon: "group" },
+      { label: "Invite members", value: "/invite", icon: "person_add" },
+    ],
+  },
+  {
+    id: "account",
+    label: "Account",
+    items: [
+      { label: "Settings", value: "/settings", icon: "settings" },
+      { label: "Security", value: "/security", icon: "lock" },
+    ],
+  },
+];
+
+const COLLAPSIBLE_GROUPS = [
+  {
+    id: "workspace",
+    label: "Workspace",
+    collapsible: true,
+    items: [
+      { label: "Dashboard", value: "/dashboard", icon: "speed" },
+      { label: "Inbox", value: "/inbox", icon: "inbox" },
+    ],
+  },
+  {
+    id: "sales",
+    label: "Sales",
+    collapsible: true,
+    items: [
+      { label: "Orders", value: "/orders", icon: "shopping_cart" },
+      { label: "Quotes", value: "/quotes", icon: "request_quote" },
+      { label: "Storefront", value: "/storefront", icon: "storefront" },
+    ],
+  },
+  {
+    id: "finance",
+    label: "Finance",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "Invoices", value: "/invoices", icon: "receipt_long" },
+      { label: "Payments", value: "/payments", icon: "payments" },
+    ],
+  },
+  {
+    id: "inventory",
+    label: "Inventory",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "Products", value: "/products", icon: "inventory_2" },
+      { label: "Pricing", value: "/pricing", icon: "sell" },
+      { label: "Shipping", value: "/shipping", icon: "local_shipping" },
+    ],
+  },
+  {
+    id: "marketing",
+    label: "Marketing",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "Campaigns", value: "/campaigns", icon: "campaign" },
+      { label: "Email", value: "/email", icon: "mail" },
+    ],
+  },
+  {
+    id: "reports",
+    label: "Reports",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "Analytics", value: "/analytics", icon: "bar_chart" },
+      { label: "Growth", value: "/growth", icon: "trending_up" },
+      { label: "Insights", value: "/insights", icon: "insights" },
+    ],
+  },
+  {
+    id: "developers",
+    label: "Developers",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "API keys", value: "/api-keys", icon: "key" },
+      { label: "Webhooks", value: "/webhooks", icon: "api" },
+      { label: "Logs", value: "/logs", icon: "bug_report" },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: [
+      { label: "General", value: "/settings", icon: "settings" },
+      { label: "Security", value: "/security", icon: "security" },
+      { label: "Help center", value: "/help", icon: "help" },
+    ],
+  },
+];
+
 const TAB_ITEMS = [
   { label: "Overview", value: "overview", icon: "dashboard" },
   { label: "Activity", value: "activity", icon: "history" },
@@ -59,9 +208,15 @@ const meta = {
       control: { type: "select" },
       description: "Margin spacing (suffix: e.g. '0' applies m-0)",
     },
+    animated: {
+      control: "boolean",
+      description: "Item entrance animation and collapse transitions",
+    },
     onMenuClick: { action: "onMenuClick" },
+    onGroupToggle: { action: "onGroupToggle" },
   },
   args: {
+    animated: true,
     activeItem: "/",
     direction: "horizontal",
     margin: "0",
@@ -197,6 +352,85 @@ export const Sizes = {
           <MenuList items={items} activeItem={activeItem} onMenuClick={onMenuClick} size="medium" margin="b-2" />
           <MenuList items={items} activeItem={activeItem} onMenuClick={onMenuClick} size="large" />
         </div>
+      </Container>
+    );
+  },
+};
+
+const GroupsDemo = ({ groups, initialActive, args }) => {
+  const [activeItem, setActiveItem] = React.useState(initialActive);
+  return (
+    <Container padding="4">
+      <MenuList
+        groups={groups}
+        direction="vertical"
+        activeItem={activeItem}
+        animated={args.animated}
+        onMenuClick={(item) => setActiveItem(item.value)}
+        onGroupToggle={args.onGroupToggle}
+      />
+    </Container>
+  );
+};
+
+export const Groups = {
+  name: "Groups",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Pass `groups` for labeled sections. `collapsible: true` turns the label into an expand/collapse toggle; `defaultCollapsed` sets the initial state (a group holding `activeItem` always starts open).",
+      },
+    },
+  },
+  render: (args) => (
+    <GroupsDemo groups={GROUPS} initialActive="/" args={args} />
+  ),
+};
+
+export const GroupLabels = {
+  name: "Groups: labels only",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Five labeled groups, none collapsible. Label-only titles use the neutral muted text color.",
+      },
+    },
+  },
+  render: (args) => (
+    <GroupsDemo groups={LABEL_ONLY_GROUPS} initialActive="/dashboard" args={args} />
+  ),
+};
+
+export const GroupsCollapsible = {
+  name: "Groups: all collapsible",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Eight collapsible groups. Workspace and Sales start open; the rest use `defaultCollapsed`. Reports starts open too, because it holds the active item.",
+      },
+    },
+  },
+  render: (args) => (
+    <GroupsDemo groups={COLLAPSIBLE_GROUPS} initialActive="/analytics" args={args} />
+  ),
+};
+
+export const WithoutAnimation = {
+  name: "Without animation",
+  render: () => {
+    const [activeItem, setActiveItem] = React.useState("/");
+    return (
+      <Container padding="4">
+        <MenuList
+          items={DEFAULT_ITEMS}
+          direction="vertical"
+          animated={false}
+          activeItem={activeItem}
+          onMenuClick={(item) => setActiveItem(item.value)}
+        />
       </Container>
     );
   },

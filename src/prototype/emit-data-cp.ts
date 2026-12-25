@@ -16,7 +16,9 @@ export function emitDataCp(
     const attr =
       "data-cp-" + key.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
     if (typeof value === "boolean") {
-      if (value) out[attr] = "true";
+      // Reaching here means value differs from the default, so an explicit
+      // `false` (e.g. overriding a derived/undefined default) is meaningful.
+      out[attr] = value ? "true" : "false";
       continue;
     }
     if (typeof value === "string" || typeof value === "number") {

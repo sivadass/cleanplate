@@ -4,6 +4,7 @@ import {
   Container,
   Typography,
   Avatar,
+  FeedbackState,
 } from "../../index";
 
 const DEFAULT_MENU_ITEMS = [
@@ -64,6 +65,16 @@ const meta = {
     className: {
       control: "text",
       description: "Additional class name for the root element",
+    },
+    stickyHeader: {
+      control: "boolean",
+      description:
+        "Pins the header to the top while the page scrolls. Defaults to header.sticky when header is Header props.",
+    },
+    stickySidebar: {
+      control: "boolean",
+      description:
+        "Pins the sidebar nav below the header while the page scrolls. Defaults to stickyHeader.",
     },
     mobileSidebarDrawer: {
       control: "boolean",
@@ -195,6 +206,55 @@ export const SidebarOnly = {
   },
 };
 
+const SIDEBAR_GROUPS = [
+  {
+    id: "workspace",
+    label: "Workspace",
+    items: DEFAULT_MENU_ITEMS.slice(0, 3),
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    collapsible: true,
+    items: DEFAULT_MENU_ITEMS.slice(3, 5),
+  },
+  {
+    id: "help",
+    label: "Help",
+    collapsible: true,
+    defaultCollapsed: true,
+    items: DEFAULT_MENU_ITEMS.slice(5),
+  },
+];
+
+export const GroupedSidebar = {
+  name: "Grouped sidebar",
+  render: () => {
+    const [activeItem, setActiveItem] = React.useState("/");
+    return (
+      <AppShell
+        sidebar={{
+          groups: SIDEBAR_GROUPS,
+          activeItem,
+          onMenuClick: (item) => setActiveItem(item.value),
+          variant: "light",
+        }}
+        sidebarWidth="252px"
+      >
+        <Container padding="4">
+          <Typography variant="h5" margin="b-2">
+            Grouped sidebar
+          </Typography>
+          <Typography variant="p">
+            Labeled groups; Billing and Help are collapsible. Collapse state is
+            shared between the desktop sidebar and the mobile drawer.
+          </Typography>
+        </Container>
+      </AppShell>
+    );
+  },
+};
+
 export const HeaderAndFooterOnly = {
   name: "Header and footer only",
   render: () => (
@@ -240,3 +300,49 @@ export const ContentOnly = {
 };
 
 export default meta;
+
+export const StickyHeader = {
+  name: "Sticky header",
+  render: () => {
+    const [activeItem, setActiveItem] = React.useState("/");
+    const handleMenuClick = (item) => setActiveItem(item.value);
+    return (
+      <AppShell
+        stickyHeader
+        sidebar={{ ...defaultSidebar, activeItem, onMenuClick: handleMenuClick }}
+        header={{
+          ...defaultHeader,
+          activeMenuItem: activeItem,
+          onMenuItemClick: handleMenuClick,
+        }}
+        footer={defaultFooter}
+        sidebarWidth="252px"
+      >
+        <Container padding="4">
+          <Typography variant="h4" margin="b-2">
+            Sticky header
+          </Typography>
+          <img
+            src="https://picsum.photos/seed/cleanplate/800/400"
+            alt="Sample landscape"
+            style={{ display: "block", width: "100%", height: "auto", borderRadius: 8 }}
+          />
+          <FeedbackState
+            variant="empty"
+            icon="inbox"
+            title="No projects yet"
+            description="Scroll past this empty state: it should slide under the header."
+            primaryAction={{ label: "Create project", onClick: () => {} }}
+            margin="y-4"
+          />
+          {Array.from({ length: 30 }, (_, i) => (
+            <Typography key={i} variant="p" margin="b-2">
+              Paragraph {i + 1}. Scroll down: the header stays pinned to the top
+              of the viewport.
+            </Typography>
+          ))}
+        </Container>
+      </AppShell>
+    );
+  },
+};

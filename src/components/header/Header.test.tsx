@@ -36,4 +36,14 @@ describe("Header public classes", () => {
     expect(container.querySelector("img")).toBeTruthy();
     expect(queryByRole("button", { name: "Go to home" })).toBeNull();
   });
+
+  it("is not sticky by default", () => {
+    const { container } = render(<Header menuItems={[]} />);
+    expect(container.firstElementChild!.classList.contains("cp-header-sticky")).toBe(false);
+  });
+
+  it("adds cp-header-sticky when sticky is true", () => {
+    const { container } = render(<Header menuItems={[]} sticky />);
+    expectPublicClass(container.firstElementChild!, "cp-header-sticky");
+  });
 });

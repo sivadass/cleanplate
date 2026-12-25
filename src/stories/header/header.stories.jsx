@@ -109,6 +109,11 @@ const meta = {
       description:
         "When false, hides desktop center MenuList (e.g. with AppShell sidebar); menuItems still used for mobile",
     },
+    sticky: {
+      control: "boolean",
+      description:
+        "Pins the header to the top of the viewport while the page scrolls (position: sticky)",
+    },
     onMenuItemClick: { action: "onMenuItemClick" },
     onAccountMenuClick: { action: "onAccountMenuClick" },
   },
@@ -117,6 +122,7 @@ const meta = {
     activeMenuItem: "/",
     menuItems: DEFAULT_MENU_ITEMS,
     showCenterMenu: true,
+    sticky: false,
     margin: "0",
   },
 };
@@ -206,3 +212,32 @@ export const Mobile = {
 };
 
 export default meta;
+
+export const Sticky = {
+  name: "Sticky",
+  render: () => {
+    const [activeMenuItem, setActiveMenuItem] = React.useState("/");
+    return (
+      <>
+        <Header
+          logoUrl="https://f005.backblazeb2.com/file/sivadass-cloud/cleanplate-logo.svg"
+          menuItems={DEFAULT_MENU_ITEMS}
+          activeMenuItem={activeMenuItem}
+          onMenuItemClick={(item) => setActiveMenuItem(item.value)}
+          sticky
+          margin="0"
+        />
+        <Container padding="4">
+          <Typography variant="h5" margin="b-2">
+            Scroll down: the header stays pinned to the top
+          </Typography>
+          {Array.from({ length: 30 }, (_, i) => (
+            <Typography key={i} variant="p" margin="b-2">
+              Paragraph {i + 1}. Sticky headers keep navigation within reach on long pages.
+            </Typography>
+          ))}
+        </Container>
+      </>
+    );
+  },
+};
