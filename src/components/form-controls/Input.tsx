@@ -1,4 +1,11 @@
-import React, { useId, useLayoutEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { flushSync } from "react-dom";
 import styles from "./FormControls.module.scss";
 import {
   DEFAULT_FORM_FIELD_MARGIN,
@@ -37,7 +44,8 @@ export interface InputProps {
   error?: string;
   /**
    * Maps to `data-testid` on the native `<input>` (use for `.fill()` / `.type()`).
-   * When set, optional suffixed ids: `-clear` (`type="search"`), `-prefix`, `-suffix`
+   * When set, optional suffixed ids: `-clear` (`type="search"`), `-toggle`
+   * (`type="password"`), `-prefix`, `-suffix`
    * (affix fields), `-error` (validation message).
    */
   dataTestId?: string;
@@ -81,6 +89,13 @@ export interface InputProps {
    * Pair with `autoComplete="tel"` and `maxLength={10}` for phone fields.
    */
   phoneDigits?: number;
+  /**
+   * For `type="password"`: render an eye button on the trailing edge that
+   * shows / hides the value. Set `false` to render a plain password field.
+   * While the toggle is shown, `prefix` / `suffix` are ignored (the button
+   * occupies the trailing slot). @default true
+   */
+  showPasswordToggle?: boolean;
 }
 
 /* Soft cap for prefix/suffix text — keeps the inline layout predictable. */
@@ -164,6 +179,7 @@ const Input: React.FC<InputProps> = ({
   prefixA11yLabel,
   suffixA11yLabel,
   phoneDigits,
+  showPasswordToggle = true,
 }) => {
   const prototypeEnabled = usePrototypeAttributes();
   const dataCp = emitDataCp(
@@ -193,6 +209,7 @@ const Input: React.FC<InputProps> = ({
       prefixA11yLabel,
       suffixA11yLabel,
       phoneDigits,
+      showPasswordToggle,
     },
     {
       label: "",
@@ -214,6 +231,7 @@ const Input: React.FC<InputProps> = ({
       prefixA11yLabel: undefined,
       suffixA11yLabel: undefined,
       phoneDigits: undefined,
+      showPasswordToggle: true,
       name: undefined,
       id: undefined,
       defaultValue: undefined,
@@ -240,7 +258,25 @@ const Input: React.FC<InputProps> = ({
    */
   const isNumeric = type === "number";
   const isSearch = type === "search";
-  const resolvedType = isNumeric ? "text" : type;
+  /* Password reveal swaps `password` ↔ `text`; value, caret and
+   * `autocomplete` are kept. */
+  const hasPasswordToggle = type === "password" && showPasswordToggle;
+  const [isPasswordRevealed, setIsPasswordRevealed] = useState(false);
+  /* Disabling re-masks for good (reset during render, before commit). */
+  if (isDisabled && isPasswordRevealed) setIsPasswordRevealed(false);
+  const passwordRevealed = hasPasswordToggle && isPasswordRevealed;
+
+  /* Re-mask before native submit so the value is sent from a password field
+   * (no plain-text autofill; password managers still detect it). Capture
+   * phase runs before React's `onSubmit`; `flushSync` commits the type now. */
+  useEffect(() => {
+    const form = passwordRevealed ? inputRef.current?.form : null;
+    if (!form) return;
+    const remask = () => flushSync(() => setIsPasswordRevealed(false));
+    form.addEventListener("submit", remask, { capture: true });
+    return () => form.removeEventListener("submit", remask, { capture: true });
+  }, [passwordRevealed]);
+  const resolvedType = isNumeric || passwordRevealed ? "text" : type;
   const inputMode = isNumeric ? "numeric" : undefined;
   const pattern = isNumeric ? "[0-9]*" : undefined;
   /* Caret-preservation only applies on selection-aware types — skipping the
@@ -367,7 +403,8 @@ const Input: React.FC<InputProps> = ({
    * affixes sit truly _inside_ the input. */
   const prefixText = truncateAffix(prefix);
   const suffixText = truncateAffix(suffix);
-  const hasAffix = !isSearch && Boolean(prefixText || suffixText);
+  const hasAffix =
+    !isSearch && !hasPasswordToggle && Boolean(prefixText || suffixText);
 
   const fieldWrapperClassName = getClassNames(
     styles["cp-form-field"],
@@ -384,7 +421,8 @@ const Input: React.FC<InputProps> = ({
     fieldErrorClassName,
     isSearch ? styles["cp-input-search-control"] : "",
     isSearch && showClear ? styles["cp-input-search-control-cleanable"] : "",
-    hasAffix ? styles["cp-input-affix-control"] : ""
+    hasAffix ? styles["cp-input-affix-control"] : "",
+    hasPasswordToggle ? styles["cp-input-password-control"] : ""
   );
 
   const affixWrapperClassName = getClassNames(
@@ -394,8 +432,9 @@ const Input: React.FC<InputProps> = ({
     isDisabled ? styles["cp-input-affix-wrapper-disabled"] : ""
   );
 
-  const prefixId = prefixText ? `${inputId}-prefix` : undefined;
-  const suffixId = suffixText ? `${inputId}-suffix` : undefined;
+  /* Only reference affixes that are rendered, so `aria-describedby` never dangles. */
+  const prefixId = hasAffix && prefixText ? `${inputId}-prefix` : undefined;
+  const suffixId = hasAffix && suffixText ? `${inputId}-suffix` : undefined;
   const describedBy =
     [error ? errorId : undefined, prefixId, suffixId]
       .filter(Boolean)
@@ -460,6 +499,27 @@ const Input: React.FC<InputProps> = ({
               <Icon name="close" aria-hidden={true} />
             </button>
           )}
+        </div>
+      ) : hasPasswordToggle ? (
+        <div className={styles["cp-input-password-wrapper"]}>
+          {inputElement}
+          <button
+            type="button"
+            onClick={() => setIsPasswordRevealed((r) => !r)}
+            /* Keep focus (and the caret) in the input while toggling. */
+            onMouseDown={(e) => e.preventDefault()}
+            disabled={isDisabled}
+            className={styles["cp-input-password-toggle"]}
+            aria-label={passwordRevealed ? "Hide password" : "Show password"}
+            aria-pressed={passwordRevealed}
+            aria-controls={inputId}
+            data-testid={inputFieldTestId(dataTestId, "toggle")}
+          >
+            <Icon
+              name={passwordRevealed ? "visibility_off" : "visibility"}
+              aria-hidden={true}
+            />
+          </button>
         </div>
       ) : hasAffix ? (
         <div className={affixWrapperClassName}>

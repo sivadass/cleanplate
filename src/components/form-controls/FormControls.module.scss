@@ -6,6 +6,7 @@
   --cp-form-control-pad-x: 16px;
   --cp-form-control-icon: 20px;
   --cp-form-control-textarea-min: 88px;
+  --cp-form-control-border-width: 1px;
   font-family: var(--cp-font-family);
   font-size: var(--font-size);
   width: var(--length-full);
@@ -79,7 +80,7 @@ content (not a "field label"), so it uses --black for proper text hierarchy with
 .cp-form-control {
   height: var(--cp-form-control-height, var(--cp-form-control-height-medium));
   border-radius: var(--cp-form-control-radius, var(--cp-form-control-radius-medium));
-  border: 1px solid var(--gray-300);
+  border: var(--cp-form-control-border-width, 1px) solid var(--gray-300);
   padding: 0 var(--cp-form-control-pad-x, 16px);
   width: 100%;
   background: var(--white);
@@ -121,7 +122,8 @@ content (not a "field label"), so it uses --black for proper text hierarchy with
 /* ---------------------------------------------------------------------------- */
 /* Input — type="search" decoration: leading search icon + custom clear button. */
 /* ---------------------------------------------------------------------------- */
-.cp-input-search-wrapper {
+.cp-input-search-wrapper,
+.cp-input-password-wrapper {
   position: relative;
   width: 100%;
 }
@@ -158,7 +160,8 @@ content (not a "field label"), so it uses --black for proper text hierarchy with
   padding-right: calc(var(--cp-form-control-height) - var(--space-1));
 }
 
-.cp-input-search-clear {
+.cp-input-search-clear,
+.cp-input-password-toggle {
   position: absolute;
   right: var(--space-1);
   top: 50%;
@@ -188,10 +191,46 @@ content (not a "field label"), so it uses --black for proper text hierarchy with
     outline-offset: 2px;
   }
 
+  &:disabled {
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--text-muted);
+    /* Match the dimmed disabled input underneath. */
+    opacity: 0.6;
+  }
 }
 
-.cp-input-search-clear .cp-icon.cp-icon {
+.cp-input-search-clear .cp-icon.cp-icon,
+.cp-input-password-toggle .cp-icon.cp-icon {
   font-size: var(--cp-form-control-icon);
+}
+
+/* ---------------------------------------------------------------------------- */
+/* Input — type="password" reveal toggle (eye button on the trailing edge).     */
+/* ---------------------------------------------------------------------------- */
+/* Glyph's trailing edge at the text inset (border + pad-x); the wider hit-area
+   button is pulled out by half its extra width. */
+.cp-input-password-toggle {
+  right: calc(
+    var(--cp-form-control-border-width) + var(--cp-form-control-pad-x) -
+      (
+        var(--cp-form-control-height) - var(--space-3) -
+          var(--cp-form-control-icon)
+      ) / 2
+  );
+}
+
+.cp-input-password-control {
+  /* Room for the glyph — mirrors the search icon's leading padding. */
+  padding-right: calc(
+    var(--cp-form-control-pad-x) + var(--cp-form-control-icon) + var(--space-2)
+  );
+
+  /* Hide Edge / legacy IE native reveal + clear controls — we render our own. */
+  &::-ms-reveal,
+  &::-ms-clear {
+    display: none;
+  }
 }
 
 /* ---------------------------------------------------------------------------- */
