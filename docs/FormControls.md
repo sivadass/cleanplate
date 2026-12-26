@@ -168,7 +168,7 @@ interface InputProps {
   size?: FormControlSize;
   className?: string;
   error?: string;
-  /** On the native `<input>`; suffixed `-clear`, `-prefix`, `-suffix`, `-error` — see **Input — E2E / test selectors**. */
+  /** On the native `<input>`; suffixed `-clear`, `-toggle`, `-prefix`, `-suffix`, `-error` — see **Input — E2E / test selectors**. */
   dataTestId?: string;
   /** Native `autocomplete` attribute. */
   autoComplete?: string;
@@ -192,6 +192,11 @@ interface InputProps {
    * Pair with `autoComplete="tel"` and `maxLength` for phone fields.
    */
   phoneDigits?: number;
+  /**
+   * For `type="password"`: eye button that shows / hides the value.
+   * `prefix` / `suffix` are ignored while it is shown. @default true
+   */
+  showPasswordToggle?: boolean;
 }
 ```
 
@@ -323,17 +328,23 @@ Pass **`dataTestId="email"`**:
 | --- | --- |
 | Native `<input>` | `email` |
 | Search clear button | `email-clear` (only when `type="search"` and the field has a value) |
+| Password show / hide button | `email-toggle` (only when `type="password"` and `showPasswordToggle` is not `false`) |
 | Prefix affix | `email-prefix` (when `prefix` is set) |
 | Suffix affix | `email-suffix` (when `suffix` is set) |
 | Error message | `email-error` (when `error` is set) |
 
-Affixes are ignored for `type="search"` (search uses icon + clear instead).
+Affixes are ignored for `type="search"` (search uses icon + clear instead) and for `type="password"` while the show / hide toggle is rendered.
 
 #### Playwright examples
 
 ```ts
 // Default / text / number / password
 await page.getByTestId("email").fill("user@example.com");
+
+// Password + show / hide
+await page.getByTestId("password-input").fill("s3cret");
+await page.getByTestId("password-input-toggle").click();
+await expect(page.getByTestId("password-input")).toHaveAttribute("type", "text");
 
 // Search + clear
 await page.getByTestId("search-input").fill("query");
@@ -397,6 +408,35 @@ await expect(page.getByTestId("fruit-select-input")).toHaveValue("mango");
 <FormControls.Input label="Weight"   type="number" suffix="kg"  placeholder="0" />
 <FormControls.Input label="Discount" type="number" suffix="%"   placeholder="0" />
 <FormControls.Input label="Website"  type="url"    suffix=".com" placeholder="acme" />
+```
+
+### Input — password with show / hide toggle
+
+`type="password"` renders an eye button on the trailing edge by default. Clicking it swaps the field between masked and plain text without losing the value, caret or focus. The button is `type="button"` (never submits the form), announces "Show password" / "Hide password" with `aria-pressed`, and is disabled (and the value re-masked) when the field is disabled — it stays masked after the field is re-enabled. The field is also re-masked when its form submits, so the value is always sent from a `type="password"` input (browsers don't save it to plain-text autofill, and password managers still recognise it).
+
+```jsx
+<FormControls.Input
+  label="Password"
+  name="password"
+  type="password"
+  autoComplete="current-password"
+  dataTestId="password-input"
+/>
+
+{/* Opt out — plain masked field */}
+<FormControls.Input label="PIN" type="password" showPasswordToggle={false} />
+```
+
+HTML prototype — the toggle is on by default, so only the opt-out emits an attribute:
+
+```html
+<div
+  data-cp="FormControls.Input"
+  data-cp-label="PIN"
+  data-cp-type="password"
+  data-cp-show-password-toggle="false"
+  class="cp-form-field cp-form-field--medium"
+></div>
 ```
 
 ### Input — phone number (browser autofill)

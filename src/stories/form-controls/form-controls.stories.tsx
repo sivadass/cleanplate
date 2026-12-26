@@ -404,6 +404,41 @@ export const InputAffix = {
 /* Input (search variant)                                                      */
 /* -------------------------------------------------------------------------- */
 
+export const InputPassword = {
+  name: "Input (password)",
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "When `type=\"password\"`, the field renders an eye button on the trailing edge that toggles between masked and plain text (`visibility` / `visibility_off`). The value, caret and focus are preserved. Set `showPasswordToggle={false}` for a plain masked field.",
+      },
+    },
+  },
+  argTypes: {
+    ...commonControlArgTypes,
+    ...inputAutoCompleteArgType,
+    placeholder: { control: "text" },
+    value: { control: "text" },
+    showPasswordToggle: { control: "boolean" },
+    onChange: { action: "onChange" },
+  },
+  args: {
+    label: "Password",
+    name: "password",
+    type: "password",
+    placeholder: "Enter your password",
+    autoComplete: "current-password",
+    value: "",
+    showPasswordToggle: true,
+    isRequired: false,
+    isDisabled: false,
+    isFluid: false,
+    error: "",
+    dataTestId: "password-input",
+  } as Partial<InputArgs>,
+  render: Input.render,
+};
+
 export const InputSearch = {
   name: "Input (search)",
   parameters: {

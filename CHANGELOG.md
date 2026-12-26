@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`FormControls.Input`:** `type="password"` now shows an eye button that reveals / hides the value (`showPasswordToggle`, default `true`; set `false` for a plain masked field). The button is `data-testid="{dataTestId}-toggle"` and uses the new public classes `cp-input-password-wrapper`, `cp-input-password-control` and `cp-input-password-toggle`. While the toggle is shown, `prefix` / `suffix` are ignored. The field re-masks when disabled and when its form submits.
+
+### Fixed
+
+- **`FormControls.Input`:** `aria-describedby` no longer points at `prefix` / `suffix` ids that aren't rendered (`type="search"`, or a password field with the toggle).
+
 ---
 
 ## [1.0.0] - 2026-12-26

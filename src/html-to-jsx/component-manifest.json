@@ -241,7 +241,8 @@
         "suffix": { "type": "string" },
         "prefixA11yLabel": { "type": "string" },
         "suffixA11yLabel": { "type": "string" },
-        "phoneDigits": { "type": "number" }
+        "phoneDigits": { "type": "number" },
+        "showPasswordToggle": { "type": "boolean", "default": true }
       }
     },
     "Accordion": {
