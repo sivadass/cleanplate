@@ -9,7 +9,7 @@ const meta = {
   title: "atoms/Alert/Playground",
   component: Alert,
   parameters: {
-    layout: "centered",
+    layout: "padded",
   },
   argTypes: {
     message: {
@@ -101,6 +101,49 @@ export const Dismissible = {
         canDismiss
         onDismiss={() => console.log("Alert dismissed")}
       />
+    </Container>
+  ),
+};
+
+export const Actions = {
+  name: "With actions",
+  render: () => (
+    <Container padding="4">
+      {VARIANT_OPTIONS.map((variant) => (
+        <Alert
+          key={variant}
+          variant={variant}
+          message="Your trial ends in 3 days."
+          canDismiss
+          primaryAction={{ label: "Upgrade", onClick: () => console.log("Upgrade") }}
+          secondaryAction={{ label: "Remind me later", onClick: () => console.log("Later") }}
+          margin="b-2"
+        />
+      ))}
+      <Alert
+        variant="info"
+        size="small"
+        message="Small alert with a single action."
+        primaryAction={{ label: "Review", onClick: () => console.log("Review") }}
+        margin="b-2"
+      />
+      <Alert
+        variant="warning"
+        message="Your trial ends in 3 days. Upgrade to keep your projects, team members, saved reports and integrations. Data in inactive workspaces is removed after 30 days."
+        canDismiss
+        primaryAction={{ label: "Upgrade", onClick: () => console.log("Upgrade") }}
+        secondaryAction={{ label: "Remind me later", onClick: () => console.log("Later") }}
+        margin="b-2"
+      />
+      <div style={{ maxWidth: 420 }}>
+        <Alert
+          variant="error"
+          message="In a narrow column the actions wrap below the message."
+          canDismiss
+          primaryAction={{ label: "Retry", onClick: () => console.log("Retry") }}
+          secondaryAction={{ label: "View details", onClick: () => console.log("Details") }}
+        />
+      </div>
     </Container>
   ),
 };

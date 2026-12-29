@@ -227,3 +227,21 @@ describe("Badge conversion", () => {
     ).toThrow(/appearance/);
   });
 });
+
+describe("Alert message", () => {
+  const convert = (html: string) => convertHtmlToJsx(html, loadManifest()).jsx;
+
+  it("uses the element text when data-cp-message is absent", () => {
+    expect(convert('<div data-cp="Alert">Saved!</div>')).toBe('<Alert message="Saved!" />');
+  });
+
+  it("reads .cp-alert-message and drops preview markup", () => {
+    const html =
+      '<div data-cp="Alert"><span>info</span><p class="cp-alert-message">Saved!</p><button>Undo</button></div>';
+    expect(convert(html)).toBe('<Alert message="Saved!" />');
+  });
+
+  it("throws rather than lose the message", () => {
+    expect(() => convert('<div data-cp="Alert"><p>Saved!</p></div>')).toThrow(/data-cp-message/);
+  });
+});

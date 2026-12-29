@@ -1,0 +1,38 @@
+import { Meta, ArgTypes } from "@storybook/addon-docs/blocks";
+import { SplitButton } from "../../index";
+
+<Meta title="atoms/SplitButton/Documentation" />
+
+# SplitButton
+
+A primary button for the main action, joined to a toggle that opens a menu of related actions.
+
+## Usage
+
+```jsx
+import { SplitButton } from "cleanplate";
+
+<SplitButton
+  onClick={save}
+  items={[
+    { key: "draft", label: "Save as draft", icon: "draft" },
+    { key: "schedule", label: "Save and schedule", icon: "schedule" },
+  ]}
+  onMenuSelect={(key) => {
+    if (key === "draft") saveDraft();
+    if (key === "schedule") schedule();
+  }}
+>
+  Save
+</SplitButton>
+```
+
+## Behavior
+
+- Only the primary (solid) style is available.
+- `isDisabled` and `isLoading` disable both the main button and the toggle.
+- The menu closes after an item is chosen, on Escape, or on an outside click.
+
+## Props
+
+<ArgTypes of={SplitButton} />

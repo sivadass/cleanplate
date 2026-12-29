@@ -27,6 +27,12 @@ export type {
   ButtonMargin,
   SpacingOption as ButtonSpacingOption,
 } from "./components/button";
+export type {
+  SplitButtonProps,
+  SplitButtonItem,
+  SplitButtonSize,
+  SplitButtonMargin,
+} from "./components/split-button";
 export type { BadgeProps, BadgeVariant, BadgeAppearance, BadgeShape } from "./components/badge";
 export type { IconProps, IconSize, IconColor } from "./components/icon";
 export type {
@@ -47,6 +53,7 @@ export type {
   AlertProps,
   AlertSize,
   AlertVariant,
+  AlertAction,
   AlertMargin,
   SpacingOption as AlertSpacingOption,
 } from "./components/alert";

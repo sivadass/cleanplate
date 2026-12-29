@@ -6,60 +6,110 @@
   background: #96b9e4;
   color: var(--text-default);
   border-radius: var(--radius-medium);
-  cursor: pointer;
   display: flex;
   align-items: flex-start;
   column-gap: 16px;
   justify-content: space-between;
   overflow: hidden;
+  // Darker than the accent so text and button labels reach 4.5:1.
+  --cp-alert-text-color: color-mix(in srgb, var(--cp-alert-accent) 70%, black);
+
+  .cp-alert-icon,
+  .cp-alert-message {
+    color: var(--cp-alert-text-color);
+  }
 
   &.cp-alert--info {
+    --cp-alert-accent: var(--blue);
     background: var(--blue-light);
-    .cp-alert-icon,
-    .cp-alert-message {
-      color: var(--blue);
-    }
   }
 
   &.cp-alert--success {
+    --cp-alert-accent: var(--green);
     background: var(--green-light);
-    .cp-alert-icon,
-    .cp-alert-message {
-      color: var(--green);
-    }
   }
 
   &.cp-alert--error {
+    --cp-alert-accent: var(--red);
     background: var(--red-light);
-    .cp-alert-icon,
-    .cp-alert-message {
-      color: var(--red);
-    }
   }
 
   &.cp-alert--default {
+    --cp-alert-accent: var(--text-muted);
     background: var(--gray-100);
-    .cp-alert-icon,
-    .cp-alert-message {
-      color: var(--text-muted);
-    }
   }
 
   &.cp-alert--warning {
+    --cp-alert-accent: var(--orange);
     background: var(--orange-light);
-    .cp-alert-icon,
-    .cp-alert-message {
-      color: var(--orange);
-    }
   }
 
   .cp-alert-contents {
     display: flex;
     align-items: flex-start;
     column-gap: 16px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .cp-alert-icon {
+    flex-shrink: 0;
+  }
+
+  .cp-alert-body {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--space-2);
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .cp-alert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  // Doubled parent selectors outrank Button's own size styles.
+  .cp-alert-actions .cp-alert-action {
+    height: auto;
+    min-height: var(--cp-form-control-height-small);
+    max-width: 100%;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-1);
+    text-align: center;
+  }
+
+  // &:hover is listed so these outrank Button's own hover colors.
+  .cp-alert-actions .cp-alert-action--primary {
+    &,
+    &:hover {
+      background: var(--white);
+      border-color: var(--cp-alert-text-color);
+      color: var(--cp-alert-text-color);
+    }
+
+    &:hover {
+      filter: brightness(0.95);
+    }
+  }
+
+  .cp-alert-actions .cp-alert-action--secondary {
+    &,
+    &:hover {
+      background: transparent;
+      border-color: transparent;
+      color: var(--cp-alert-text-color);
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   .cp-alert-close {
+    flex-shrink: 0;
     height: 24px !important;
     min-width: 24px !important;
     background: transparent !important;
@@ -103,6 +153,58 @@
     .cp-alert-message {
       font-size: 16px;
       line-height: 24px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .cp-alert {
+    .cp-alert-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    // Full-size touch targets; medium already gets them below 768px.
+    &.cp-alert--small .cp-alert-actions .cp-alert-action {
+      min-height: var(--cp-form-control-height-medium);
+    }
+  }
+}
+
+@media (max-width: 767px) {
+  .cp-alert.cp-alert--medium .cp-alert-actions .cp-alert-action {
+    min-height: var(--cp-form-control-height-medium);
+  }
+}
+
+// Wide screens: actions share the message row, and wrap below it when the alert
+// itself is narrow (sidebar, card).
+@media (min-width: 768px) {
+  .cp-alert.cp-alert--has-actions {
+    // Centers one line of text, the icon and the close button on the buttons.
+    --cp-alert-row-offset: calc((var(--cp-form-control-height-small) - 24px) / 2);
+
+    &.cp-alert--small {
+      --cp-alert-row-offset: calc((var(--cp-form-control-height-small) - 20px) / 2);
+    }
+
+    .cp-alert-body {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      column-gap: var(--space-4);
+    }
+
+    .cp-alert-message {
+      flex: 1 1 15rem;
+      min-width: 0;
+      padding-top: var(--cp-alert-row-offset);
+      padding-bottom: var(--cp-alert-row-offset);
+    }
+
+    .cp-alert-icon,
+    .cp-alert-close {
+      margin-top: var(--cp-alert-row-offset);
     }
   }
 }

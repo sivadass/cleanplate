@@ -7,6 +7,7 @@ import ConfirmDialog from "./components/confirm-dialog";
 import Badge from "./components/badge";
 import FormControls from "./components/form-controls";
 import Button from "./components/button";
+import SplitButton from "./components/split-button";
 import Icon from "./components/icon";
 import Container from "./components/container";
 import Dropdown from "./components/dropdown";
@@ -39,6 +40,7 @@ export {
   Modal,
   ConfirmDialog,
   Button,
+  SplitButton,
   FormControls,
   Dropdown,
   Badge,

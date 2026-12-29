@@ -11,6 +11,8 @@ Purpose: Displays a short message with an optional variant icon and dismiss butt
 | variant | "success" \| "error" \| "warning" \| "info" \| "default" | no | "info" | Visual variant; each has a matching icon (e.g. success → check_circle, error → error). |
 | canDismiss | boolean | no | false | When true, shows a close button that calls onDismiss and unmounts the alert. |
 | onDismiss | function | no | — | Called when the user dismisses the alert (clicks the close button). |
+| primaryAction | AlertAction | no | — | Main call to action (outlined button). Rightmost on wide screens, first otherwise. |
+| secondaryAction | AlertAction | no | — | Secondary call to action (text button). |
 | margin | string \| string[] | no | ["0"] | Spacing **suffix** for outer margin. The component adds the `m-` prefix (e.g. `"0"` → m-0, `"b-2"` → m-b-2). Use a single string or array: `"0"`, `["b-2"]`. |
 
 ## Types
@@ -35,6 +37,14 @@ type SpacingOption = (typeof SPACING_OPTIONS)[number];
 type AlertMargin = string | SpacingOption[];
 ```
 
+### AlertAction
+```typescript
+interface AlertAction {
+  label: string;
+  onClick: () => void;
+}
+```
+
 ### AlertProps
 ```typescript
 interface AlertProps {
@@ -43,6 +53,8 @@ interface AlertProps {
   variant?: AlertVariant;
   canDismiss?: boolean;
   onDismiss?: () => void;
+  primaryAction?: AlertAction;
+  secondaryAction?: AlertAction;
   margin?: AlertMargin;
 }
 ```
@@ -103,6 +115,21 @@ export const Example = () => (
 );
 ```
 
+### With actions
+
+```jsx
+import { Alert } from "cleanplate";
+
+export const Example = () => (
+  <Alert
+    variant="warning"
+    message="Your trial ends in 3 days."
+    primaryAction={{ label: "Upgrade", onClick: () => console.log("Upgrade") }}
+    secondaryAction={{ label: "Remind me later", onClick: () => console.log("Later") }}
+  />
+);
+```
+
 ### With Container
 
 ```jsx
@@ -117,6 +144,7 @@ export const Example = () => (
 
 ## Behavior Notes
 
+- **Actions:** `primaryAction` (outlined) and `secondaryAction` (text) use the variant color. They share the message row on screens 768px and wider (wrapping below it if the alert is narrow) with the primary action rightmost and 32px buttons for both sizes, sit below the message on smaller screens, and stack at full width at 480px and narrower. Clicking one does not dismiss the alert.
 - **Icon:** Each variant maps to an icon via `getVariantIcon` (e.g. error → "error", success → "check_circle", info → "info", warning → "warning", default → "info").
 - **Dismiss:** When `canDismiss` is true, a close button is shown. Clicking it sets internal visibility to false, calls `onDismiss`, and the component returns `null` (removed from the tree).
 - **Spacing:** `margin` accepts the **spacing suffix**; the component adds the `m-` prefix via `getSpacingClass`. Use suffix form (e.g. `"0"`, `"b-2"`) when passing values.
@@ -144,9 +172,11 @@ npm run html-to-jsx -- recipe.html
 <Alert message="The quick brown fox jumps over the lazy dog" />
 ```
 
+`primaryAction` and `secondaryAction` are not converted from HTML: add them in React. Without `data-cp-message`, the message is read from `.cp-alert-message` or the element's plain text. Other markup inside the Alert element is preview only and is dropped.
+
 ## Related Components / Links
 
 - Typography (used internally for the message text)
 - Container (layout and spacing around alerts)
-- Button (used internally for the dismiss button when canDismiss is true)
+- Button (used internally for the actions and the dismiss button)
 - Icon (used for the variant icon and the close icon)
