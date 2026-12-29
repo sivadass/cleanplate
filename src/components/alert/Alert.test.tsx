@@ -1,4 +1,6 @@
-import { fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Alert from "./Alert";
 import { expectPublicClass } from "../../test/class-contract";
@@ -47,6 +49,13 @@ describe("Alert accessibility", () => {
   };
   const labels = (buttons: HTMLElement[]) => buttons.map((b) => b.textContent);
 
+  const stubWideScreen = () =>
+    vi.stubGlobal("matchMedia", () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -57,13 +66,25 @@ describe("Alert accessibility", () => {
   });
 
   it("puts the primary last in the DOM on wide screens", () => {
-    vi.stubGlobal("matchMedia", () => ({
-      matches: true,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+    stubWideScreen();
     const { getAllByRole } = render(<Alert message="Trial" {...actions} />);
     expect(labels(getAllByRole("button"))).toEqual(["Later", "Upgrade"]);
+  });
+
+  it("hydrates server markup on wide screens without a mismatch", async () => {
+    const element = <Alert message="Trial" {...actions} />;
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(element);
+    stubWideScreen();
+    const onError = vi.fn();
+    await act(async () => {
+      hydrateRoot(container, element, { onRecoverableError: onError });
+    });
+    expect(onError).not.toHaveBeenCalled();
+    expect(labels(Array.from(container.querySelectorAll("button")))).toEqual([
+      "Later",
+      "Upgrade",
+    ]);
   });
 
   it("hides the variant icon from screen readers", () => {

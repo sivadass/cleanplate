@@ -1,31 +1,23 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+
+const canMatch = (): boolean =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function";
+
+// The server can't know the viewport; hydration starts from the same value.
+const getServerSnapshot = (): boolean => false;
 
 export function useMediaQuery(matchesQuery: string): boolean {
-  const [matches, setMatches] = useState(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return false;
-    }
-    return window.matchMedia(matchesQuery).matches;
-  });
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!canMatch()) return () => {};
+      const mq = window.matchMedia(matchesQuery);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    [matchesQuery],
+  );
+  const getSnapshot = (): boolean =>
+    canMatch() && window.matchMedia(matchesQuery).matches;
 
-  useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return undefined;
-    }
-    const mq = window.matchMedia(matchesQuery);
-    const listener = (): void => {
-      setMatches(mq.matches);
-    };
-    listener();
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
-  }, [matchesQuery]);
-
-  return matches;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

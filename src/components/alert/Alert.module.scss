@@ -164,9 +164,8 @@
       align-items: stretch;
     }
 
-    // Full-size touch targets for both alert sizes.
-    &.cp-alert--small .cp-alert-actions .cp-alert-action,
-    &.cp-alert--medium .cp-alert-actions .cp-alert-action {
+    // Full-size touch targets; medium already gets them below 768px.
+    &.cp-alert--small .cp-alert-actions .cp-alert-action {
       min-height: var(--cp-form-control-height-medium);
     }
   }

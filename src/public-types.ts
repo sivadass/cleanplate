@@ -53,6 +53,7 @@ export type {
   AlertProps,
   AlertSize,
   AlertVariant,
+  AlertAction,
   AlertMargin,
   SpacingOption as AlertSpacingOption,
 } from "./components/alert";
