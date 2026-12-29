@@ -4,10 +4,17 @@
 
 ### Added
 
+- **`Alert`:** `primaryAction` and `secondaryAction` props (`{ label, onClick }`), inline with the message on wide screens and stacked at full width on small ones. See `docs/Alert.md`.
 - **`FormControls.Input`:** `type="password"` now shows an eye button that reveals / hides the value (`showPasswordToggle`, default `true`; set `false` for a plain masked field). The button is `data-testid="{dataTestId}-toggle"` and uses the new public classes `cp-input-password-wrapper`, `cp-input-password-control` and `cp-input-password-toggle`. While the toggle is shown, `prefix` / `suffix` are ignored. The field re-masks when disabled and when its form submits.
+
+### Changed
+
+- **`Alert`:** message text and icon are a darker shade of each variant color, for contrast. This changes how existing alerts look.
 
 ### Fixed
 
+- **`Alert`:** no longer shows a pointer cursor over the whole alert, and the close button is labelled "Dismiss". The variant icon is hidden from screen readers.
+- **HTML converter:** markup inside `data-cp="Alert"` is no longer emitted as children; the message is read from it when `data-cp-message` is absent.
 - **`FormControls.Input`:** `aria-describedby` no longer points at `prefix` / `suffix` ids that aren't rendered (`type="search"`, or a password field with the toggle).
 
 ---
