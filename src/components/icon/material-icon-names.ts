@@ -1,5 +1,5 @@
 // This file is auto-generated. Do not edit manually.
-// Generated on: 2026-12-26T16:38:47.764Z
+// Generated on: 2026-12-29T10:15:05.294Z
 // Total icons: 4304
 
 /**
