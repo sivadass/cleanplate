@@ -59,6 +59,17 @@ Show a close button and handle dismiss with `onDismiss`.
 />
 ```
 
+### With actions
+
+```jsx
+<Alert
+  variant="warning"
+  message="Your trial ends in 3 days."
+  primaryAction={{ label: "Upgrade", onClick: () => console.log("Upgrade") }}
+  secondaryAction={{ label: "Remind me later", onClick: () => console.log("Later") }}
+/>
+```
+
 ### With Container
 
 ```jsx
@@ -78,6 +89,7 @@ Show a close button and handle dismiss with `onDismiss`.
 
 ## Behavior
 
+- **Actions:** `primaryAction` (outlined) and `secondaryAction` (text) use the variant color. They share the message row on screens 768px and wider (wrapping below it if the alert is narrow) with the primary action rightmost and 32px buttons for both sizes, sit below the message on smaller screens, and stack at full width at 480px and narrower. Clicking one does not dismiss the alert.
 - **Icon:** Each variant maps to an icon via `getVariantIcon` (e.g. error → "error", success → "check_circle", info → "info").
 - **Dismiss:** When `canDismiss` is true, a button with a close icon is shown. Clicking it sets internal visibility to false, calls `onDismiss`, and the component returns `null`.
 - **Root element:** A `div`; no extra HTML attributes are forwarded (Alert does not extend `HTMLAttributes`).
@@ -90,5 +102,5 @@ Show a close button and handle dismiss with `onDismiss`.
 
 - **Typography** – Often used for headings or text near alerts
 - **Container** – Use for layout and spacing around alerts
-- **Button** – Used internally for the dismiss button when `canDismiss` is true
+- **Button** – Used internally for the actions and the dismiss button
 - **Icon** – Used for the variant icon and the close icon

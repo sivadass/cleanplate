@@ -259,6 +259,23 @@ function convertUntaggedElement(
   return `${open}${children}</${tagName}>`;
 }
 
+// Falls back to the element's own text, and refuses markup it would lose.
+function readAlertMessage(
+  $: cheerio.CheerioAPI,
+  element: HtmlElement,
+): string {
+  const root = $(element as never);
+  const messageNode = root.find(".cp-alert-message");
+  if (messageNode.length === 0 && root.children().length > 0) {
+    throw new ConvertError(
+      "Alert needs data-cp-message or a .cp-alert-message element.",
+      docsPathForComponent("Alert"),
+    );
+  }
+  const source = messageNode.length > 0 ? messageNode : root;
+  return source.text().replace(/\s+/g, " ").trim();
+}
+
 function convertTaggedComponent(
   $: cheerio.CheerioAPI,
   element: HtmlElement,
@@ -316,6 +333,17 @@ function convertTaggedComponent(
         .trim();
       if (text) {
         propStrings.unshift(formatJsxProp("label", text));
+      }
+    }
+    return formatOpeningTag(entry.exportName, propStrings, true);
+  }
+
+  // Alert takes no children: its inner markup only previews the rendered component.
+  if (componentName === "Alert") {
+    if (!props.message) {
+      const message = readAlertMessage($, element);
+      if (message) {
+        propStrings.unshift(formatJsxProp("message", message));
       }
     }
     return formatOpeningTag(entry.exportName, propStrings, true);
