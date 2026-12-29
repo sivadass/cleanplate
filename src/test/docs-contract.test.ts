@@ -21,6 +21,7 @@ const EXPORTS = [
   "Modal",
   "ConfirmDialog",
   "Button",
+  "SplitButton",
   "Badge",
   "Icon",
   "Container",

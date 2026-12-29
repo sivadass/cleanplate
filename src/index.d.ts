@@ -4,6 +4,7 @@ export {
   Modal,
   ConfirmDialog,
   Button,
+  SplitButton,
   FormControls,
   Dropdown,
   Badge,

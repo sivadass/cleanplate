@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`SplitButton`:** new component, a primary button joined to a menu of related actions (`items`, `onMenuSelect`). See `docs/SplitButton.md`.
 - **`Alert`:** `primaryAction` and `secondaryAction` props (`{ label, onClick }`), inline with the message on wide screens and stacked at full width on small ones. See `docs/Alert.md`.
 - **`FormControls.Input`:** `type="password"` now shows an eye button that reveals / hides the value (`showPasswordToggle`, default `true`; set `false` for a plain masked field). The button is `data-testid="{dataTestId}-toggle"` and uses the new public classes `cp-input-password-wrapper`, `cp-input-password-control` and `cp-input-password-toggle`. While the toggle is shown, `prefix` / `suffix` are ignored. The field re-masks when disabled and when its form submits.
 

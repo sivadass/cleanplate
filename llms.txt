@@ -69,6 +69,13 @@ All component documentation is located in the `docs/` folder. The following docu
 - Key Features: Variants (solid, outline, ghost, icon), sizes (small 32 / medium 44 default / large 52), prefixIcon/suffixIcon (glyphs 16 / 20 / 24), square `variant="icon"`, loading states, disabled states, fluid layout, margin spacing. Height and radius tokens are shared with boxed form fields (`--cp-form-control-height-*`, `--cp-form-control-radius-*`). No `--cp-button-height-*` tokens.
 - Types: ButtonProps, ButtonSize, ButtonVariant, ButtonMargin, SpacingOption
 
+### SplitButton Component
+- File: `docs/SplitButton.md`
+- Purpose: Primary button for the main action, joined to a toggle that opens a menu of related actions.
+- Key Features: items (key, label, icon) with onMenuSelect(key), sizes small|medium|large, loading and disabled states, fluid layout, menuPlacement, margin spacing (suffix API). Primary (solid) style only. No HTML prototype recipe.
+- Types: SplitButtonProps, SplitButtonItem, SplitButtonSize, SplitButtonMargin
+- Related Components: Button, Dropdown (used internally)
+
 ### Typography Component
 - File: `docs/Typography.md`
 - Purpose: Provides a consistent set of text styles for headings, paragraphs, and inline elements, ensuring clear hierarchy, readability, and brand-aligned communication across the interface.
@@ -304,6 +311,7 @@ All documentation files follow a consistent format:
 | Component | File | Primary Use Case |
 |-----------|------|------------------|
 | Button | `docs/Button.md` | User actions and interactions |
+| SplitButton | `docs/SplitButton.md` | Main action plus a menu of related actions |
 | Typography | `docs/Typography.md` | Text content and headings |
 | Icon | `docs/Icon.md` | Visual icons and symbols |
 | MediaObject | `docs/MediaObject.md` | Media + content layouts |
@@ -366,5 +374,5 @@ npm install cleanplate
 ## Usage
 
 ```jsx
-import { Button, Typography, Icon, MediaObject, Avatar, Container, Dropdown, Alert, FeedbackState, Spinner, Statistic, Stepper, BreadCrumb, Accordion, ConfirmDialog, Modal, Drawer, Pagination, Table, FilterBar, Badge, Pills, Animated, FormControls, Toast, MenuList, Header, PageHeader, BottomSheet, Footer, AppShell } from "cleanplate";
+import { Button, SplitButton, Typography, Icon, MediaObject, Avatar, Container, Dropdown, Alert, FeedbackState, Spinner, Statistic, Stepper, BreadCrumb, Accordion, ConfirmDialog, Modal, Drawer, Pagination, Table, FilterBar, Badge, Pills, Animated, FormControls, Toast, MenuList, Header, PageHeader, BottomSheet, Footer, AppShell } from "cleanplate";
 ```
